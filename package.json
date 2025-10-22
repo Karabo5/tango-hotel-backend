@@ -2,7 +2,7 @@
   "name": "tango-hotel-backend",
   "version": "1.0.0",
   "description": "Hotel booking backend server",
-  "main": "src/backend/server.ts",
+  "main": "src/server.ts",
   "scripts": {
     "start": "ts-node src/server.ts",
     "build": "tsc",
