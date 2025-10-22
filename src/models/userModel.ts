@@ -21,3 +21,14 @@ export const createUser = async (
   );
   return rows[0];
 };
+
+export const getUserById = async (id: number): Promise<User | null> => {
+  const { rows } = await pool.query(`SELECT * FROM users WHERE id=$1`, [id]);
+  return rows[0] || null;
+};
+
+export const deleteUser = async (id: number): Promise<User | null> => {
+  const { rows } = await pool.query("DELETE FROM users WHERE id = $1 RETURNING *", [id]);
+  return rows[0] || null;
+};
+
