@@ -1,11 +1,16 @@
 import { Router } from 'express';
 import * as adminController from '../controllers/adminController';
+import { verifyAdminToken } from '../middleware/authMiddleware';
 
 const router = Router();
 
-router.post('/rooms', adminController.addRoom);
+router.post('/auth/register', adminController.registerAdmin);
+router.post('/auth/login', adminController.loginAdmin);
+
+router.post('/rooms', verifyAdminToken, adminController.addRoom);
+router.put('/rooms/:roomId', verifyAdminToken, adminController.editRoom);
+router.delete('/rooms/:roomId', verifyAdminToken, adminController.removeRoom);
+
 router.get('/rooms', adminController.listRooms);
-router.put('/rooms/:roomId', adminController.editRoom);
-router.delete('/rooms/:roomId', adminController.removeRoom);
 
 export default router;

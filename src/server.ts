@@ -19,6 +19,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/rooms', roomRouter);
 app.use('/api/admin', adminRoutes);
 
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
