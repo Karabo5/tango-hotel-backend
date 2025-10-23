@@ -56,7 +56,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-    console.error('❌ Registration error:', errorMessage);
+    console.error(' Registration error:', errorMessage);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -113,7 +113,7 @@ const token = jwt.sign(
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-    console.error('❌ Login error:', errorMessage);
+    console.error(' Login error:', errorMessage);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
