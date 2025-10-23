@@ -5,7 +5,8 @@ import pool from '../config/db';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-export const registerAdmin = async (req: Request, res: Response): Promise<void> => {
+// Register new admin
+export const registerAdmin = async (req: Request, res: Response) => {
   const { full_name, email, password } = req.body;
 
   if (!full_name || !email || !password) {
@@ -39,7 +40,8 @@ export const registerAdmin = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-export const loginAdmin = async (req: Request, res: Response): Promise<void> => {
+// Login admin
+export const loginAdmin = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -80,6 +82,27 @@ export const loginAdmin = async (req: Request, res: Response): Promise<void> => 
     });
   } catch (err) {
     console.error('❌ Admin login error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// Get admin profile
+export const getAdminProfile = async (req: Request & { admin?: { admin_id: number } }, res: Response) => {
+  try {
+    const adminId = req.admin?.admin_id;
+    if (!adminId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const result = await pool.query('SELECT full_name, email FROM admins WHERE id = $1', [adminId]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Admin not found' });
+    }
+
+    res.status(200).json({ admin: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Fetch admin profile error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
