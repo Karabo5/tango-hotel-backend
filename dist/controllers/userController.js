@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
+exports.loginUser = exports.registerUser = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const userModel_1 = require("../models/userModel");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
@@ -57,7 +57,7 @@ const registerUser = (req, res) => __awaiter(void 0, void 0, void 0, function* (
     }
     catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error('❌ Registration error:', errorMessage);
+        console.error(' Registration error:', errorMessage);
         res.status(500).json({ error: 'Internal server error' });
     }
 });
@@ -103,36 +103,8 @@ const loginUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     }
     catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error('❌ Login error:', errorMessage);
+        console.error(' Login error:', errorMessage);
         res.status(500).json({ error: 'Internal server error' });
     }
 });
 exports.loginUser = loginUser;
-const getUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const id = Number(req.params.userId);
-    try {
-        const user = yield (0, userModel_1.getUserById)(id);
-        if (!user)
-            return res.status(404).json({ error: 'User not found' });
-        res.status(200).json({ user });
-    }
-    catch (err) {
-        console.error('Error fetching user profile:', err);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-});
-exports.getUserProfile = getUserProfile;
-const removeUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const id = Number(req.params.userId);
-    try {
-        const deleted = yield (0, userModel_1.deleteUser)(id);
-        if (!deleted)
-            return res.status(404).json({ error: 'User not found' });
-        res.status(200).json({ message: 'User deleted successfully' });
-    }
-    catch (err) {
-        console.error('Error deleting user:', err);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-});
-exports.removeUserProfile = removeUserProfile;
