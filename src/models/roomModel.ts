@@ -11,11 +11,16 @@ export const createRoomInDB = async (
   amenities: string,
   image: string
 ): Promise<Room> => {
-  const { rows } = await pool.query(
-    `INSERT INTO rooms (name, type, price, status, capacity, description, amenities, image)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-     RETURNING *`,
-    [name, type, price, status, capacity, description, amenities, image]
-  );
-  return rows[0];
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO rooms (name, type, price, status, capacity, description, amenities, image)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING *`,
+      [name, type, price, status, capacity, description, amenities, image]
+    );
+    return rows[0];
+  } catch (err: any) {
+    console.error('Database insert error:', err.message);
+    throw err;
+  }
 };
