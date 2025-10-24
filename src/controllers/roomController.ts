@@ -1,108 +1,92 @@
 import { Request, Response } from 'express';
-import * as roomModel from '../models/roomModel';
+import {
+  getAllRooms,
+  getRoomById,
+  createRoom,
+  updateRoom,
+  deleteRoom
+} from '../models/roomModel';
+import { NewRoom } from '../types/roomTypes';
+
+export const getRooms = async (_req: Request, res: Response) => {
+  try {
+    const rooms = await getAllRooms();
+    res.status(200).json({ rooms });
+  } catch (err) {
+    console.error('Error fetching rooms:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const getRoom = async (req: Request, res: Response) => {
+  const id = Number(req.params.roomId);
+  try {
+    const room = await getRoomById(id);
+    if (!room) return res.status(404).json({ error: 'Room not found' });
+    res.status(200).json({ room });
+  } catch (err) {
+    console.error('Error fetching room:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
 
 export const addRoom = async (req: Request, res: Response) => {
+  const { name, type, price, status, capacity, description, amenities, image }: NewRoom = req.body;
+
+  if (!name || !type || !price || !status || !capacity) {
+    return res.status(400).json({ error: 'Required fields are missing' });
+  }
+
   try {
-    const { name, type, price, status, capacity, description, amenities, image } = req.body;
-
-    if (!name || !type || !price || !status || !capacity) {
-      return res.status(400).json({ message: 'All required fields must be filled in.' });
-    }
-
-    const newRoom = await roomModel.addRoom({
+    const newRoom = await createRoom(
       name,
       type,
       price,
       status,
       capacity,
-      description,
-      amenities,
-      image,
-    });
-
-    res.status(201).json(newRoom);
+      description || '',
+      amenities || '',
+      image || ''
+    );
+    res.status(201).json({ message: 'Room created successfully', room: newRoom });
   } catch (err) {
-    console.error('❌ Error adding room:', err);
-    res.status(500).json({ message: 'Server error while adding room.' });
+    console.error('Error creating room:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
-export const updateRoom = async (req: Request, res: Response) => {
+export const editRoom = async (req: Request, res: Response) => {
+  const id = Number(req.params.roomId);
+  const { name, type, price, status, capacity, description, amenities, image }: NewRoom = req.body;
+
   try {
-    const roomId = Number(req.params.roomId);
-    const { name, type, price, status, capacity, description, amenities, image } = req.body;
-
-    if (!name || !type || !price || !status || !capacity) {
-      return res.status(400).json({ message: 'All required fields must be filled in.' });
-    }
-
-    const updatedRoom = await roomModel.updateRoom(roomId, {
+    const updatedRoom = await updateRoom(
+      id,
       name,
       type,
       price,
       status,
       capacity,
-      description,
-      amenities,
-      image,
-    });
-
-    if (!updatedRoom) {
-      return res.status(404).json({ message: 'Room not found or update failed.' });
-    }
-
-    res.status(200).json(updatedRoom);
+      description || '',
+      amenities || '',
+      image || ''
+    );
+    if (!updatedRoom) return res.status(404).json({ error: 'Room not found' });
+    res.status(200).json({ message: 'Room updated successfully', room: updatedRoom });
   } catch (err) {
-    console.error('❌ Error updating room:', err);
-    res.status(500).json({ message: 'Server error while updating room.' });
+    console.error('Error updating room:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
-export const getRoomImage = async (req: Request, res: Response) => {
+export const removeRoom = async (req: Request, res: Response) => {
+  const id = Number(req.params.roomId);
   try {
-    const roomId = Number(req.params.roomId);
-    const image = await roomModel.getRoomImage(roomId);
-
-    if (!image) {
-      return res.status(404).json({ message: 'Room not found' });
-    }
-
-    res.json({ image });
+    const deleted = await deleteRoom(id);
+    if (!deleted) return res.status(404).json({ error: 'Room not found' });
+    res.status(200).json({ message: 'Room deleted successfully' });
   } catch (err) {
-    console.error('❌ Error fetching room image:', err);
-    res.status(500).json({ message: 'Error fetching room image' });
-  }
-};
-
-export const getRoomPrice = async (req: Request, res: Response) => {
-  try {
-    const roomId = Number(req.params.roomId);
-    const price = await roomModel.getRoomPrice(roomId);
-
-    if (price === undefined) {
-      return res.status(404).json({ message: 'Room not found' });
-    }
-
-    res.json({ price });
-  } catch (err) {
-    console.error('❌ Error fetching room price:', err);
-    res.status(500).json({ message: 'Error fetching room price' });
-  }
-};
-
-
-export const getRoomType = async (req: Request, res: Response) => {
-  try {
-    const roomId = Number(req.params.roomId);
-    const type = await roomModel.getRoomType(roomId);
-
-    if (!type) {
-      return res.status(404).json({ message: 'Room not found' });
-    }
-
-    res.json({ type });
-  } catch (err) {
-    console.error('❌ Error fetching room type:', err);
-    res.status(500).json({ message: 'Error fetching room type' });
+    console.error('Error deleting room:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
