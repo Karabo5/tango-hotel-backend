@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "description": "Hotel booking backend server",
   "main": "src/server.ts",
+  
   "scripts": {
-    "start": "ts-node src/server.ts",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
-    "dev": "nodemon --watch src/**/*.ts --exec ts-node --transpile-only src/server.ts"
+    "start": "node dist/server.js"
   },
+
+
   "repository": {
     "type": "git",
     "url": "git+https://github.com/JanKokobane/tango-hotel-backend.git"
