@@ -1,27 +1,19 @@
 import { Router } from 'express';
-import * as roomModel from '../models/roomModel';
+import * as roomController from '../controllers/roomController';
 
 const router = Router();
 
-// Fetch room image
-router.get('/:roomId/image', async (req, res) => {
-    const roomId = Number(req.params.roomId);
-    const image = await roomModel.getRoomImage(roomId);
-    res.json({ image });
-});
+router.post('/', roomController.addRoom);
 
-// Fetch room price
-router.get('/:roomId/price', async (req, res) => {
-    const roomId = Number(req.params.roomId);
-    const price = await roomModel.getRoomPrice(roomId);
-    res.json({ price });
-});
 
-// Fetch room type
-router.get('/:roomId/type', async (req, res) => {
-    const roomId = Number(req.params.roomId);
-    const type = await roomModel.getRoomType(roomId);
-    res.json({ type });
-});
+router.get('/:roomId/image', roomController.getRoomImage);
+router.get('/:roomId/price', roomController.getRoomPrice);
+router.get('/:roomId/type', roomController.getRoomType);
+router.put('/:roomId', roomController.updateRoom);
+
+// router.get('/', roomController.getAllRooms);
+// router.get('/:roomId', roomController.getRoomById);
+// router.put('/:roomId', roomController.updateRoom);
+// router.delete('/:roomId', roomController.deleteRoom);
 
 export default router;
