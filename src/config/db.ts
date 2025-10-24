@@ -11,7 +11,6 @@ const dbConfig = {
   }
 };
 
-
 console.log('Loaded DB config:', dbConfig);
 
 const pool = new Pool(dbConfig);

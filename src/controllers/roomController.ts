@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import pool from '../config/db';
+import { createRoomInDB } from '../models/roomModel';
 
 export const createRoom = async (req: Request, res: Response) => {
   const { name, type, price, status, capacity, description, amenities, image } = req.body;
@@ -9,14 +9,18 @@ export const createRoom = async (req: Request, res: Response) => {
   }
 
   try {
-    const result = await pool.query(
-      `INSERT INTO rooms (name, type, price, status, capacity, description, amenities, image)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING id, name, type, price, status, capacity, description, amenities, image, created_at`,
-      [name, type, price, status, capacity, description || '', amenities || [], image || '']
+    const newRoom = await createRoomInDB(
+      name,
+      type,
+      price,
+      status,
+      capacity,
+      description || '',
+      Array.isArray(amenities) ? amenities.join(', ') : amenities || '',
+      image || ''
     );
 
-    res.status(201).json({ room: result.rows[0] });
+    res.status(201).json({ room: newRoom });
   } catch (err) {
     console.error('Error creating room:', err);
     res.status(500).json({ error: 'Internal server error' });
