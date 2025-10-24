@@ -24,3 +24,14 @@ export const createRoomInDB = async (
     throw err;
   }
 };
+
+export const getRoomsFromDB = async (): Promise<Room[]> => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM rooms ORDER BY created_at DESC');
+    return rows;
+  } catch (err: any) {
+    console.error('Database fetch error:', err.message);
+    throw err;
+  }
+};
+
