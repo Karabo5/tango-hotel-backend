@@ -13,7 +13,7 @@ export const createRoom = async (req: Request, res: Response) => {
     image
   } = req.body;
 
-  // Log incoming data for debugging
+  // Log incoming request data
   console.log('Incoming room data:', req.body);
 
   // Basic validation
@@ -22,11 +22,14 @@ export const createRoom = async (req: Request, res: Response) => {
   }
 
   try {
-    // Normalize amenities to string
+    // Normalize amenities to a comma-separated string
     const amenitiesString = Array.isArray(amenities)
       ? amenities.join(', ')
       : amenities || '';
 
+    console.log('Normalized amenities:', amenitiesString);
+
+    // Insert into database
     const newRoom = await createRoomInDB(
       name,
       type,
@@ -38,9 +41,14 @@ export const createRoom = async (req: Request, res: Response) => {
       image || ''
     );
 
+    // Log success
+    console.log('Room inserted successfully:', newRoom);
+
+    // Return response
     res.status(201).json({ room: newRoom });
   } catch (err: any) {
-    console.error('Room creation error:', err.message);
+    // Log full error object
+    console.error('Room creation error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
