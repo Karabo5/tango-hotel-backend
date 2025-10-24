@@ -9,11 +9,15 @@ const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 require("./config/db");
 const userRoutes_1 = __importDefault(require("./routes/userRoutes"));
+const roomRoutes_1 = __importDefault(require("./routes/roomRoutes"));
+const adminRoutes_1 = __importDefault(require("./routes/adminRoutes"));
 const app = (0, express_1.default)();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
 app.use('/api/users', userRoutes_1.default);
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+app.use('/api/rooms', roomRoutes_1.default);
+app.use('/api/admin', adminRoutes_1.default);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running at http://0.0.0.0:${PORT}`);
 });

@@ -10,11 +10,11 @@ import './config/db';
 // Routes
 import userRoutes from './routes/userRoutes';
 import adminRoutes from './routes/adminRoutes';
-import roomsRouter from './routes/rooms'; 
+import roomsRouter from './routes/rooms';
 
 const app = express();
 
-// Port setup
+// ✅ Clean, conflict-free port setup
 const rawPort = process.env.PORT;
 const PORT = rawPort ? parseInt(rawPort, 10) : 3000;
 
@@ -22,12 +22,12 @@ const PORT = rawPort ? parseInt(rawPort, 10) : 3000;
 app.use(cors());
 app.use(express.json());
 
-// Route mounting
+// Routes
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/rooms', roomsRouter); 
+app.use('/api/rooms', roomsRouter);
 
-// Server start
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+// Server listener
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running at http://0.0.0.0:${PORT}`);
 });
