@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { findUserByEmail, createUser, getUserById, deleteUser } from '../models/userModel';
+import { findUserByEmail, createUser, getUserById, deleteUser, updateUserProfile } from '../models/userModel';
 import { NewUser } from '../types/userTypes';
 import jwt from 'jsonwebtoken';
 
@@ -138,6 +138,19 @@ export const removeUserProfile = async (req: Request, res: Response) => {
     res.status(200).json({ message: 'User deleted successfully' });
   } catch (err) {
     console.error('Error deleting user:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const editUserProfile = async (req: Request, res: Response) => {
+  const id = Number(req.params.userId);
+  const { firstname, lastname, email, password, contact } = req.body;
+  try {
+    const updatedUser = await updateUserProfile(id, { firstname, lastname, email, password, contact });
+    if (!updatedUser) return res.status(404).json({ error: 'User not found' });
+    res.status(200).json({ message: 'Profile updated', user: updatedUser });
+  } catch (err) {
+    console.error('Error updating profile:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
