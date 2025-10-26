@@ -1,5 +1,6 @@
 import pool from '../config/db';
 import { User } from '../types/userTypes';
+import bcrypt from "bcryptjs";
 
 export const findUserByEmail = async (email: string): Promise<User | null> => {
   const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
@@ -32,3 +33,35 @@ export const deleteUser = async (id: number): Promise<User | null> => {
   return rows[0] || null;
 };
 
+export const updateUserProfile = async (
+  id: number,
+  updates: Partial<Pick<User, 'firstname' | 'lastname' | 'email' | 'password' | 'contact'>>
+): Promise<User | null> => {
+  const { rows } = await pool.query("SELECT * FROM users WHERE id = $1", [id]);
+  const existing = rows[0];
+
+  if (!existing) return null;
+
+  const firstname = updates.firstname ?? existing.firstname;
+  const lastname = updates.lastname ?? existing.lastname;
+  const email = updates.email ?? existing.email;
+
+  let password_hash = existing.password;
+
+  if (updates.password) {
+    const salt = await bcrypt.genSalt(10);
+    password_hash = await bcrypt.hash(updates.password, salt);
+  }
+
+   const contact = updates.contact ?? existing.contact;
+
+  const result = await pool.query(
+    `UPDATE users 
+     SET firstname = $1, lastname = $2, email = $3, password = $4, contact = $5
+     WHERE id = $6
+     RETURNING id, firstname, lastname, email, password, contact`,
+    [firstname, lastname, email, password_hash, contact, id]
+  );
+
+  return result.rows[0] || null;
+};
