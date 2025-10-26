@@ -10,6 +10,8 @@ import userRoutes from './routes/userRoutes';
 import adminRoutes from './routes/adminRoutes';
 import roomRouter from './routes/roomRoutes';
 
+import bookingRoutes from './routes/bookingRoutes';
+
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 
@@ -19,6 +21,7 @@ app.use(express.json());
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/rooms', roomRouter);
+app.use('/api/bookings', bookingRoutes);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running at http://0.0.0.0:${PORT}`);
