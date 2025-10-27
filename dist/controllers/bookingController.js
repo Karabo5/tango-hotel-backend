@@ -1,0 +1,46 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fetchBookings = exports.addBooking = void 0;
+const bookingModel_1 = require("../models/bookingModel");
+const db_1 = __importDefault(require("../config/db"));
+const addBooking = async (req, res) => {
+    try {
+        const { room_id, full_name, phone, email, check_in, check_out } = req.body;
+        if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
+            return res.status(400).json({ error: "All fields are required" });
+        }
+        const roomResult = await db_1.default.query("SELECT price FROM rooms WHERE id = $1", [room_id]);
+        if (roomResult.rows.length === 0) {
+            return res.status(404).json({ error: "Room not found" });
+        }
+        const roomPrice = Number(roomResult.rows[0].price);
+        const checkInDate = new Date(check_in);
+        const checkOutDate = new Date(check_out);
+        const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
+        if (nights <= 0) {
+            return res.status(400).json({ error: "Check-out date must be after check-in date" });
+        }
+        const total_price = roomPrice * nights;
+        const booking = await (0, bookingModel_1.createBooking)({ room_id, full_name, phone, email, check_in, check_out, nights, total_price });
+        res.status(201).json({ message: 'Booking created successfully', booking });
+    }
+    catch (error) {
+        console.error('Error creating booking:', error);
+        res.status(500).json({ error: error.message || 'Failed to create booking' });
+    }
+};
+exports.addBooking = addBooking;
+const fetchBookings = async (req, res) => {
+    try {
+        const bookings = await (0, bookingModel_1.getAllBookings)();
+        res.status(200).json(bookings);
+    }
+    catch (error) {
+        console.error('Error fetching bookings:', error);
+        res.status(500).json({ error: 'Failed to fetch bookings' });
+    }
+};
+exports.fetchBookings = fetchBookings;
