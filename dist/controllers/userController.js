@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
+exports.editUserProfile = exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const userModel_1 = require("../models/userModel");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
@@ -127,3 +127,18 @@ const removeUserProfile = async (req, res) => {
     }
 };
 exports.removeUserProfile = removeUserProfile;
+const editUserProfile = async (req, res) => {
+    const id = Number(req.params.userId);
+    const { firstname, lastname, email, password, contact } = req.body;
+    try {
+        const updatedUser = await (0, userModel_1.updateUserProfile)(id, { firstname, lastname, email, password, contact });
+        if (!updatedUser)
+            return res.status(404).json({ error: 'User not found' });
+        res.status(200).json({ message: 'Profile updated', user: updatedUser });
+    }
+    catch (err) {
+        console.error('Error updating profile:', err);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+exports.editUserProfile = editUserProfile;
