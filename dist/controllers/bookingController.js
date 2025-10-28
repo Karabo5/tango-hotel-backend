@@ -13,7 +13,6 @@ const addBooking = async (req, res) => {
         if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
             return res.status(400).json({ error: "All fields are required" });
         }
-        // Fetch room details
         const roomResult = await db_1.default.query("SELECT price, name AS room_name, image AS room_image FROM rooms WHERE id = $1", [room_id]);
         if (roomResult.rows.length === 0) {
             return res.status(404).json({ error: "Room not found" });
@@ -23,7 +22,9 @@ const addBooking = async (req, res) => {
         const checkOutDate = new Date(check_out);
         const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
         if (nights <= 0) {
-            return res.status(400).json({ error: "Check-out date must be after check-in date" });
+            return res
+                .status(400)
+                .json({ error: "Check-out date must be after check-in date" });
         }
         const total_price = Number(roomPrice) * nights;
         const normalizedEmail = email.trim().toLowerCase();
@@ -95,7 +96,12 @@ const updateBooking = async (req, res) => {
        RETURNING *`, [full_name, phone, check_in, check_out, id]);
         if (result.rowCount === 0)
             return res.status(404).json({ error: "Booking not found" });
-        res.status(200).json({ message: "Booking updated successfully", booking: result.rows[0] });
+        res
+            .status(200)
+            .json({
+            message: "Booking updated successfully",
+            booking: result.rows[0],
+        });
     }
     catch (error) {
         console.error("Error updating booking:", error);

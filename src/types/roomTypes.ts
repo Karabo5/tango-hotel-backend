@@ -3,7 +3,7 @@ export interface Room {
   name: string;
   type: string;
   price: number;
-  status: 'available' | 'occupied' | 'maintenance';
+  status: "available" | "occupied" | "maintenance";
   capacity: number;
   description?: string;
   amenities?: string;
@@ -15,7 +15,7 @@ export interface NewRoom {
   name: string;
   type: string;
   price: number;
-  status: 'available' | 'occupied' | 'maintenance';
+  status: "available" | "occupied" | "maintenance";
   capacity: number;
   description?: string;
   amenities?: string;

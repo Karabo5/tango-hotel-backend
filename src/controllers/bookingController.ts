@@ -10,7 +10,6 @@ export const addBooking = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "All fields are required" });
     }
 
-    // Fetch room details
     const roomResult = await db.query(
       "SELECT price, name AS room_name, image AS room_image FROM rooms WHERE id = $1",
       [room_id]
@@ -28,7 +27,9 @@ export const addBooking = async (req: Request, res: Response) => {
     );
 
     if (nights <= 0) {
-      return res.status(400).json({ error: "Check-out date must be after check-in date" });
+      return res
+        .status(400)
+        .json({ error: "Check-out date must be after check-in date" });
     }
 
     const total_price = Number(roomPrice) * nights;
@@ -111,7 +112,12 @@ export const updateBooking = async (req: Request, res: Response) => {
     if (result.rowCount === 0)
       return res.status(404).json({ error: "Booking not found" });
 
-    res.status(200).json({ message: "Booking updated successfully", booking: result.rows[0] });
+    res
+      .status(200)
+      .json({
+        message: "Booking updated successfully",
+        booking: result.rows[0],
+      });
   } catch (error) {
     console.error("Error updating booking:", error);
     res.status(500).json({ error: "Failed to update booking" });
@@ -123,7 +129,10 @@ export const deleteBooking = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    const result = await db.query("DELETE FROM bookings WHERE id = $1 RETURNING *", [id]);
+    const result = await db.query(
+      "DELETE FROM bookings WHERE id = $1 RETURNING *",
+      [id]
+    );
 
     if (result.rowCount === 0)
       return res.status(404).json({ error: "Booking not found" });
