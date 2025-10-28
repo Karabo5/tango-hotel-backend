@@ -1,15 +1,10 @@
-import { Router } from "express";
-import {
-  addBooking,
-  fetchBookings,
-  fetchBookingsByEmail,
-} from "../controllers/bookingController";
+import { Router } from 'express';
+import { createRoom, getRooms } from '../controllers/roomController';
+import { verifyAdminToken } from '../middleware/authMiddleware';
 
 const router = Router();
 
-router.post("/", addBooking);
-router.get("/", fetchBookings);
-
-router.get("/user/:email", fetchBookingsByEmail);
+router.post('/', verifyAdminToken, createRoom);
+router.get('/', getRooms); 
 
 export default router;

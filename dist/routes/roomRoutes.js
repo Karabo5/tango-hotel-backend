@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const bookingController_1 = require("../controllers/bookingController");
+const roomController_1 = require("../controllers/roomController");
+const authMiddleware_1 = require("../middleware/authMiddleware");
 const router = (0, express_1.Router)();
-router.post("/", bookingController_1.addBooking);
-router.get("/", bookingController_1.fetchBookings);
-router.get("/user/:email", bookingController_1.fetchBookingsByEmail);
+router.post('/', authMiddleware_1.verifyAdminToken, roomController_1.createRoom);
+router.get('/', roomController_1.getRooms);
 exports.default = router;
