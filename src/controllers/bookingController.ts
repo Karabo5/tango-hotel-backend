@@ -4,14 +4,24 @@ import pool from "../config/db";
 
 export const addBooking = async (req: Request, res: Response) => {
   try {
-    const { room_id, full_name, phone, email, check_in, check_out } = req.body;
+    const { room_id, room_name, full_name, phone, email, check_in, check_out } =
+      req.body;
 
-    if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
+    if (
+      !room_id ||
+      !room_name ||
+      !full_name ||
+      !phone ||
+      !email ||
+      !check_in ||
+      !check_out
+    ) {
       return res.status(400).json({ error: "All fields are required" });
     }
 
+    // Check if room exists
     const roomResult = await pool.query(
-      "SELECT price FROM rooms WHERE id = $1",
+      "SELECT price, room_number FROM rooms WHERE id = $1",
       [room_id]
     );
     if (roomResult.rows.length === 0) {
@@ -32,11 +42,12 @@ export const addBooking = async (req: Request, res: Response) => {
     }
 
     const total_price = roomPrice * nights;
-
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Save booking with room name
     const booking = await createBooking({
       room_id,
+      room_name,
       full_name,
       phone,
       email: normalizedEmail,
@@ -77,7 +88,7 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
     console.log("Fetching bookings for email:", normalizedEmail);
 
     const result = await pool.query(
-      "SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC",
+      "SELECT * FROM bookings WHERE LOWER(email) = $1 ORDER BY created_at DESC",
       [normalizedEmail]
     );
 
