@@ -21,9 +21,10 @@ export const addBooking = async (req: Request, res: Response) => {
 
     // Check if room exists
     const roomResult = await pool.query(
-      "SELECT price, room_number FROM rooms WHERE id = $1",
+      "SELECT price, name AS room_name, room_number FROM rooms WHERE id = $1",
       [room_id]
     );
+
     if (roomResult.rows.length === 0) {
       return res.status(404).json({ error: "Room not found" });
     }
@@ -47,7 +48,7 @@ export const addBooking = async (req: Request, res: Response) => {
     // Save booking with room name
     const booking = await createBooking({
       room_id,
-      room_name,
+      room_name: roomResult.rows[0].room_name, // ensure the room_name is stored
       full_name,
       phone,
       email: normalizedEmail,
@@ -76,6 +77,7 @@ export const fetchBookings = async (req: Request, res: Response) => {
   }
 };
 
+// Updated: fetch bookings by email with room info
 export const fetchBookingsByEmail = async (req: Request, res: Response) => {
   try {
     const { email } = req.params;
@@ -88,7 +90,22 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
     console.log("Fetching bookings for email:", normalizedEmail);
 
     const result = await pool.query(
-      "SELECT * FROM bookings WHERE LOWER(email) = $1 ORDER BY created_at DESC",
+      `
+      SELECT 
+        b.*,
+        r.name AS room_name,
+        r.room_number
+      FROM 
+        bookings b
+      LEFT JOIN 
+        rooms r
+      ON 
+        b.room_id = r.id
+      WHERE 
+        LOWER(b.email) = $1
+      ORDER BY 
+        b.created_at DESC
+      `,
       [normalizedEmail]
     );
 
