@@ -25,7 +25,7 @@ export const createBooking = async (booking: NewBooking) => {
     [
       room_id,
       room_name,
-      room_image, // save image in booking
+      room_image, 
       full_name,
       phone,
       email,

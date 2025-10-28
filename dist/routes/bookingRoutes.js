@@ -6,4 +6,6 @@ const router = (0, express_1.Router)();
 router.post("/", bookingController_1.addBooking);
 router.get("/", bookingController_1.fetchBookings);
 router.get("/user/:email", bookingController_1.fetchBookingsByEmail);
+router.put("/:id", bookingController_1.updateBooking);
+router.delete("/:id", bookingController_1.deleteBooking);
 exports.default = router;
