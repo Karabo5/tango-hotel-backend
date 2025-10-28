@@ -23,9 +23,10 @@ export const getAllBookings = async (): Promise<Booking[]> => {
 };
 
 export const getBookingsByEmail = async (email: string): Promise<Booking[]> => {
+  const normalizedEmail = email.trim().toLowerCase();
   const result = await pool.query(
     "SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC;",
-    [email]
+    [normalizedEmail]
   );
   return result.rows;
 };

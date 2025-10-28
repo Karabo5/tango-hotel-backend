@@ -33,11 +33,13 @@ export const addBooking = async (req: Request, res: Response) => {
 
     const total_price = roomPrice * nights;
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const booking = await createBooking({
       room_id,
       full_name,
       phone,
-      email,
+      email: normalizedEmail,
       check_in,
       check_out,
       nights,
@@ -71,10 +73,12 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Email is required" });
     }
 
-    // Case-insensitive search using ILIKE
+    const normalizedEmail = email.trim().toLowerCase();
+    console.log("Fetching bookings for email:", normalizedEmail);
+
     const result = await pool.query(
-      "SELECT * FROM bookings WHERE email ILIKE $1 ORDER BY created_at DESC",
-      [email]
+      "SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC",
+      [normalizedEmail]
     );
 
     if (result.rows.length === 0) {

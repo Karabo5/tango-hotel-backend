@@ -1,16 +1,16 @@
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
+export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
 
 export interface Booking {
-  id: string;             
-  room_id: number;         
+  id: string;
+  room_id: number;
   full_name: string;
   phone: string;
   email: string;
-  check_in: string;        
-  check_out: string;     
-  nights?: number;        
-  total_price: number;      
-  created_at?: string;      
+  check_in: string;
+  check_out: string;
+  nights?: number;
+  total_price: number;
+  created_at?: string;
 }
 
 export interface NewBooking {

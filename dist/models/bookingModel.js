@@ -19,7 +19,8 @@ const getAllBookings = async () => {
 };
 exports.getAllBookings = getAllBookings;
 const getBookingsByEmail = async (email) => {
-    const result = await db_1.default.query("SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC;", [email]);
+    const normalizedEmail = email.trim().toLowerCase();
+    const result = await db_1.default.query("SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC;", [normalizedEmail]);
     return result.rows;
 };
 exports.getBookingsByEmail = getBookingsByEmail;
