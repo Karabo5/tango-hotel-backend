@@ -63,7 +63,7 @@ const fetchBookingsByEmail = async (req, res) => {
         if (!email) {
             return res.status(400).json({ error: "Email is required" });
         }
-        const result = await db_1.default.query("SELECT * FROM bookings WHERE LOWER(email) = LOWER($1) ORDER BY created_at DESC", [email]);
+        const result = await db_1.default.query("SELECT * FROM bookings WHERE email ILIKE $1 ORDER BY created_at DESC", [email]);
         if (result.rows.length === 0) {
             return res
                 .status(404)
@@ -73,7 +73,7 @@ const fetchBookingsByEmail = async (req, res) => {
     }
     catch (error) {
         console.error("Error fetching bookings by email:", error);
-        res.status(500).json({ error: "Failed to fetch bookings" });
+        res.status(500).json({ error: "Failed to fetch user bookings" });
     }
 };
 exports.fetchBookingsByEmail = fetchBookingsByEmail;

@@ -75,7 +75,7 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
     }
 
     const result = await pool.query(
-      "SELECT * FROM bookings WHERE LOWER(email) = LOWER($1) ORDER BY created_at DESC",
+      "SELECT * FROM bookings WHERE email ILIKE $1 ORDER BY created_at DESC",
       [email]
     );
 
@@ -88,6 +88,6 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
     res.status(200).json(result.rows);
   } catch (error) {
     console.error("Error fetching bookings by email:", error);
-    res.status(500).json({ error: "Failed to fetch bookings" });
+    res.status(500).json({ error: "Failed to fetch user bookings" });
   }
 };
