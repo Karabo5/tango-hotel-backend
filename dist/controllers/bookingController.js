@@ -12,11 +12,12 @@ const addBooking = async (req, res) => {
         if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
             return res.status(400).json({ error: "All fields are required" });
         }
-        const roomResult = await db_1.default.query("SELECT price, name AS room_name FROM rooms WHERE id = $1", [room_id]);
+        // Fetch room info including image
+        const roomResult = await db_1.default.query("SELECT price, name AS room_name, image AS room_image FROM rooms WHERE id = $1", [room_id]);
         if (roomResult.rows.length === 0) {
             return res.status(404).json({ error: "Room not found" });
         }
-        const { price: roomPrice, room_name } = roomResult.rows[0];
+        const { price: roomPrice, room_name, room_image } = roomResult.rows[0];
         const checkInDate = new Date(check_in);
         const checkOutDate = new Date(check_out);
         const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -37,6 +38,7 @@ const addBooking = async (req, res) => {
             check_out,
             nights,
             total_price,
+            room_image, // store room image with booking
         });
         res.status(201).json({ message: "Booking created successfully", booking });
     }
@@ -51,7 +53,7 @@ exports.addBooking = addBooking;
 const fetchBookings = async (req, res) => {
     try {
         const result = await db_1.default.query(`
-      SELECT b.*, r.name AS room_name
+      SELECT b.*, r.name AS room_name, r.image AS room_image
       FROM bookings b
       LEFT JOIN rooms r ON b.room_id = r.id
       ORDER BY b.created_at DESC
@@ -74,7 +76,8 @@ const fetchBookingsByEmail = async (req, res) => {
         const result = await db_1.default.query(`
       SELECT 
         b.*,
-        r.name AS room_name
+        r.name AS room_name,
+        r.image AS room_image
       FROM bookings b
       LEFT JOIN rooms r ON b.room_id = r.id
       WHERE LOWER(b.email) = $1

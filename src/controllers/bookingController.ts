@@ -10,8 +10,9 @@ export const addBooking = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "All fields are required" });
     }
 
+    // Fetch room info including image
     const roomResult = await pool.query(
-      "SELECT price, name AS room_name FROM rooms WHERE id = $1",
+      "SELECT price, name AS room_name, image AS room_image FROM rooms WHERE id = $1",
       [room_id]
     );
 
@@ -19,7 +20,7 @@ export const addBooking = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "Room not found" });
     }
 
-    const { price: roomPrice, room_name } = roomResult.rows[0];
+    const { price: roomPrice, room_name, room_image } = roomResult.rows[0];
 
     const checkInDate = new Date(check_in);
     const checkOutDate = new Date(check_out);
@@ -46,6 +47,7 @@ export const addBooking = async (req: Request, res: Response) => {
       check_out,
       nights,
       total_price,
+      room_image, // store room image with booking
     });
 
     res.status(201).json({ message: "Booking created successfully", booking });
@@ -60,7 +62,7 @@ export const addBooking = async (req: Request, res: Response) => {
 export const fetchBookings = async (req: Request, res: Response) => {
   try {
     const result = await pool.query(`
-      SELECT b.*, r.name AS room_name
+      SELECT b.*, r.name AS room_name, r.image AS room_image
       FROM bookings b
       LEFT JOIN rooms r ON b.room_id = r.id
       ORDER BY b.created_at DESC
@@ -85,7 +87,8 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
       `
       SELECT 
         b.*,
-        r.name AS room_name
+        r.name AS room_name,
+        r.image AS room_image
       FROM bookings b
       LEFT JOIN rooms r ON b.room_id = r.id
       WHERE LOWER(b.email) = $1

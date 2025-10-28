@@ -6,15 +6,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAllBookings = exports.createBooking = void 0;
 const db_1 = __importDefault(require("../config/db"));
 const createBooking = async (booking) => {
-    const { room_id, room_name, full_name, phone, email, check_in, check_out, nights, total_price, } = booking;
+    const { room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price, } = booking;
     const result = await db_1.default.query(`
     INSERT INTO bookings 
-      (room_id, room_name, full_name, phone, email, check_in, check_out, nights, total_price)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     RETURNING *
     `, [
         room_id,
         room_name,
+        room_image, // save image in booking
         full_name,
         phone,
         email,
