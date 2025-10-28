@@ -5,21 +5,20 @@ export const createBooking = async (booking: NewBooking) => {
   const {
     room_id,
     room_name,
-    room_image = null, 
+    room_image,
     full_name,
     phone,
     email,
     check_in,
     check_out,
-    nights,
     total_price,
   } = booking;
 
   const result = await pool.query(
     `
     INSERT INTO bookings 
-      (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, total_price)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
     RETURNING *
     `,
     [
@@ -31,7 +30,6 @@ export const createBooking = async (booking: NewBooking) => {
       email,
       check_in,
       check_out,
-      nights,
       total_price,
     ]
   );
