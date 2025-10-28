@@ -1,9 +1,5 @@
 import { Request, Response } from "express";
-import {
-  createBooking,
-  getAllBookings,
-  getBookingsByEmail,
-} from "../models/bookingModel";
+import { createBooking, getAllBookings } from "../models/bookingModel";
 import pool from "../config/db";
 
 export const addBooking = async (req: Request, res: Response) => {
@@ -36,6 +32,7 @@ export const addBooking = async (req: Request, res: Response) => {
     }
 
     const total_price = roomPrice * nights;
+
     const booking = await createBooking({
       room_id,
       full_name,
@@ -74,6 +71,7 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Email is required" });
     }
 
+    // Case-insensitive search using ILIKE
     const result = await pool.query(
       "SELECT * FROM bookings WHERE email ILIKE $1 ORDER BY created_at DESC",
       [email]

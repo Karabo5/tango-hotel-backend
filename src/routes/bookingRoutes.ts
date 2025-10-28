@@ -9,7 +9,6 @@ const router = Router();
 
 router.post("/", addBooking);
 router.get("/", fetchBookings);
-
 router.get("/user/:email", fetchBookingsByEmail);
 
 export default router;

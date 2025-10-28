@@ -63,6 +63,7 @@ const fetchBookingsByEmail = async (req, res) => {
         if (!email) {
             return res.status(400).json({ error: "Email is required" });
         }
+        // Case-insensitive search using ILIKE
         const result = await db_1.default.query("SELECT * FROM bookings WHERE email ILIKE $1 ORDER BY created_at DESC", [email]);
         if (result.rows.length === 0) {
             return res
