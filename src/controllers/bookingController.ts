@@ -10,9 +10,8 @@ export const addBooking = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "All fields are required" });
     }
 
-    // Fetch room info from DB
     const roomResult = await pool.query(
-      "SELECT price, name AS room_name, room_number FROM rooms WHERE id = $1",
+      "SELECT price, name AS room_name FROM rooms WHERE id = $1",
       [room_id]
     );
 
@@ -37,10 +36,9 @@ export const addBooking = async (req: Request, res: Response) => {
     const total_price = Number(roomPrice) * nights;
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Save booking with room_id; room_name is optional for storage but can be used
     const booking = await createBooking({
       room_id,
-      room_name, // optional, could be null in DB; join will provide it
+      room_name,
       full_name,
       phone,
       email: normalizedEmail,
@@ -61,7 +59,6 @@ export const addBooking = async (req: Request, res: Response) => {
 
 export const fetchBookings = async (req: Request, res: Response) => {
   try {
-    // Join rooms to always get room_name
     const result = await pool.query(`
       SELECT b.*, r.name AS room_name
       FROM bookings b
@@ -88,8 +85,7 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
       `
       SELECT 
         b.*,
-        r.name AS room_name,
-        r.room_number
+        r.name AS room_name
       FROM bookings b
       LEFT JOIN rooms r ON b.room_id = r.id
       WHERE LOWER(b.email) = $1
