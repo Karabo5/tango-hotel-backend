@@ -4,7 +4,7 @@ export interface Booking {
   id: string;
   room_id: number;
   room_name: string;
-  room_image?: string; 
+  room_image: string | null;
   full_name: string;
   phone: string;
   email: string;
@@ -18,7 +18,7 @@ export interface Booking {
 export interface NewBooking {
   room_id: number;
   room_name: string;
-  room_image?: string; 
+  room_image?: string | null;
   full_name: string;
   phone: string;
   email: string;

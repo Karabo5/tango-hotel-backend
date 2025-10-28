@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAllBookings = exports.createBooking = void 0;
 const db_1 = __importDefault(require("../config/db"));
 const createBooking = async (booking) => {
-    const { room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price, } = booking;
+    const { room_id, room_name, room_image = null, full_name, phone, email, check_in, check_out, nights, total_price, } = booking;
     const result = await db_1.default.query(`
     INSERT INTO bookings 
       (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price)

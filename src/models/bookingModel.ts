@@ -5,7 +5,7 @@ export const createBooking = async (booking: NewBooking) => {
   const {
     room_id,
     room_name,
-    room_image,
+    room_image = null, 
     full_name,
     phone,
     email,
@@ -25,7 +25,7 @@ export const createBooking = async (booking: NewBooking) => {
     [
       room_id,
       room_name,
-      room_image, 
+      room_image,
       full_name,
       phone,
       email,

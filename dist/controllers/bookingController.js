@@ -6,12 +6,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
 const bookingModel_1 = require("../models/bookingModel");
 const db_1 = __importDefault(require("../config/db"));
+// Add a new booking
 const addBooking = async (req, res) => {
     try {
         const { room_id, full_name, phone, email, check_in, check_out } = req.body;
         if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
             return res.status(400).json({ error: "All fields are required" });
         }
+        // Fetch room details
         const roomResult = await db_1.default.query("SELECT price, name AS room_name, image AS room_image FROM rooms WHERE id = $1", [room_id]);
         if (roomResult.rows.length === 0) {
             return res.status(404).json({ error: "Room not found" });
@@ -25,10 +27,11 @@ const addBooking = async (req, res) => {
         }
         const total_price = Number(roomPrice) * nights;
         const normalizedEmail = email.trim().toLowerCase();
+        // Create booking using model
         const booking = await (0, bookingModel_1.createBooking)({
             room_id,
             room_name,
-            room_image,
+            room_image: room_image || null, // ensure null if missing
             full_name,
             phone,
             email: normalizedEmail,
@@ -45,21 +48,19 @@ const addBooking = async (req, res) => {
     }
 };
 exports.addBooking = addBooking;
-const fetchBookings = async (req, res) => {
+// Fetch all bookings
+const fetchBookings = async (_req, res) => {
     try {
-        const result = await db_1.default.query(`
-      SELECT b.*, r.name AS room_name, r.image AS room_image
-      FROM bookings b
-      LEFT JOIN rooms r ON b.room_id = r.id
-      ORDER BY b.created_at DESC
-    `);
-        res.status(200).json(result.rows);
+        const bookings = await (0, bookingModel_1.getAllBookings)();
+        res.status(200).json(bookings);
     }
     catch (error) {
+        console.error("Error fetching bookings:", error);
         res.status(500).json({ error: "Failed to fetch bookings" });
     }
 };
 exports.fetchBookings = fetchBookings;
+// Fetch bookings by email
 const fetchBookingsByEmail = async (req, res) => {
     try {
         const { email } = req.params;
@@ -75,15 +76,17 @@ const fetchBookingsByEmail = async (req, res) => {
         res.status(200).json(result.rows);
     }
     catch (error) {
+        console.error("Error fetching user bookings:", error);
         res.status(500).json({ error: "Failed to fetch user bookings" });
     }
 };
 exports.fetchBookingsByEmail = fetchBookingsByEmail;
+// Update booking
 const updateBooking = async (req, res) => {
     try {
         const { id } = req.params;
         const { full_name, phone, check_in, check_out } = req.body;
-        const result = await db_1.default.query(`UPDATE bookings 
+        const result = await db_1.default.query(`UPDATE bookings
        SET full_name = COALESCE($1, full_name),
            phone = COALESCE($2, phone),
            check_in = COALESCE($3, check_in),
@@ -100,6 +103,7 @@ const updateBooking = async (req, res) => {
     }
 };
 exports.updateBooking = updateBooking;
+// Delete booking
 const deleteBooking = async (req, res) => {
     try {
         const { id } = req.params;
