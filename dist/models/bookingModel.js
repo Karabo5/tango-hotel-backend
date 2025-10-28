@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAllBookings = exports.createBooking = void 0;
+exports.getBookingsByEmail = exports.getAllBookings = exports.createBooking = void 0;
 const db_1 = __importDefault(require("../config/db"));
 const createBooking = async (booking) => {
     const { room_id, full_name, phone, email, check_in, check_out, total_price } = booking;
@@ -14,7 +14,12 @@ const createBooking = async (booking) => {
 };
 exports.createBooking = createBooking;
 const getAllBookings = async () => {
-    const result = await db_1.default.query('SELECT * FROM bookings ORDER BY created_at DESC;');
+    const result = await db_1.default.query("SELECT * FROM bookings ORDER BY created_at DESC;");
     return result.rows;
 };
 exports.getAllBookings = getAllBookings;
+const getBookingsByEmail = async (email) => {
+    const result = await db_1.default.query("SELECT * FROM bookings WHERE email = $1 ORDER BY created_at DESC;", [email]);
+    return result.rows;
+};
+exports.getBookingsByEmail = getBookingsByEmail;

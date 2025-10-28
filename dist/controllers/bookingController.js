@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.fetchBookings = exports.addBooking = void 0;
+exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
 const bookingModel_1 = require("../models/bookingModel");
 const db_1 = __importDefault(require("../config/db"));
 const addBooking = async (req, res) => {
@@ -21,15 +21,28 @@ const addBooking = async (req, res) => {
         const checkOutDate = new Date(check_out);
         const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
         if (nights <= 0) {
-            return res.status(400).json({ error: "Check-out date must be after check-in date" });
+            return res
+                .status(400)
+                .json({ error: "Check-out date must be after check-in date" });
         }
         const total_price = roomPrice * nights;
-        const booking = await (0, bookingModel_1.createBooking)({ room_id, full_name, phone, email, check_in, check_out, nights, total_price });
-        res.status(201).json({ message: 'Booking created successfully', booking });
+        const booking = await (0, bookingModel_1.createBooking)({
+            room_id,
+            full_name,
+            phone,
+            email,
+            check_in,
+            check_out,
+            nights,
+            total_price,
+        });
+        res.status(201).json({ message: "Booking created successfully", booking });
     }
     catch (error) {
-        console.error('Error creating booking:', error);
-        res.status(500).json({ error: error.message || 'Failed to create booking' });
+        console.error("Error creating booking:", error);
+        res
+            .status(500)
+            .json({ error: error.message || "Failed to create booking" });
     }
 };
 exports.addBooking = addBooking;
@@ -39,8 +52,28 @@ const fetchBookings = async (req, res) => {
         res.status(200).json(bookings);
     }
     catch (error) {
-        console.error('Error fetching bookings:', error);
-        res.status(500).json({ error: 'Failed to fetch bookings' });
+        console.error("Error fetching bookings:", error);
+        res.status(500).json({ error: "Failed to fetch bookings" });
     }
 };
 exports.fetchBookings = fetchBookings;
+const fetchBookingsByEmail = async (req, res) => {
+    const { email } = req.params;
+    console.log("Fetching bookings for email:", email);
+    try {
+        const result = await db_1.default.query("SELECT * FROM bookings WHERE email = $1", [
+            email,
+        ]);
+        if (result.rows.length === 0) {
+            return res
+                .status(404)
+                .json({ message: "No bookings found for this email" });
+        }
+        res.json(result.rows);
+    }
+    catch (error) {
+        console.error("Error fetching bookings:", error);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+exports.fetchBookingsByEmail = fetchBookingsByEmail;

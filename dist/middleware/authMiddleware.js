@@ -32,11 +32,15 @@ const verifyUserToken = (req, res, next) => {
     if (!token)
         return res.status(401).json({ error: 'Token missing' });
     try {
-        const decoded = jsonwebtoken_1.default.verify(token, process.env.JWT_SECRET);
+        const decoded = jsonwebtoken_1.default.verify(token, JWT_SECRET);
+        if (!decoded.userId || !decoded.email) {
+            return res.status(401).json({ error: 'Invalid token payload' });
+        }
         req.user = decoded;
         next();
     }
     catch (err) {
+        console.error('Invalid or expired token:', err);
         return res.status(403).json({ error: 'Invalid or expired token' });
     }
 };
