@@ -1,7 +1,7 @@
 import pool from "../config/db";
 import { NewBooking, Booking } from "../types/bookingTypes";
 
-export const createBooking = async (booking: NewBooking) => {
+export const createBooking = async (booking: NewBooking): Promise<Booking> => {
   const {
     room_id,
     room_name,
@@ -11,14 +11,19 @@ export const createBooking = async (booking: NewBooking) => {
     email,
     check_in,
     check_out,
+    nights,
     total_price,
+    payment_status = "unpaid",
+    transaction_id = null,
+    payer_email = null,
+    amount_paid = null,
   } = booking;
 
   const result = await pool.query(
     `
     INSERT INTO bookings 
-      (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, total_price)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      (room_id, room_name, room_image, full_name, phone, email, check_in, check_out, nights, total_price, payment_status, transaction_id, payer_email, amount_paid)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
     RETURNING *
     `,
     [
@@ -30,7 +35,12 @@ export const createBooking = async (booking: NewBooking) => {
       email,
       check_in,
       check_out,
+      nights,
       total_price,
+      payment_status,
+      transaction_id,
+      payer_email,
+      amount_paid,
     ]
   );
 
@@ -38,8 +48,6 @@ export const createBooking = async (booking: NewBooking) => {
 };
 
 export const getAllBookings = async (): Promise<Booking[]> => {
-  const result = await pool.query(
-    "SELECT * FROM bookings ORDER BY created_at DESC;"
-  );
+  const result = await pool.query("SELECT * FROM bookings ORDER BY created_at DESC;");
   return result.rows;
 };

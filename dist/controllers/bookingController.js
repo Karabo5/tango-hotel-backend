@@ -6,10 +6,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getBookingStats = exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
 const bookingModel_1 = require("../models/bookingModel");
 const db_1 = __importDefault(require("../config/db"));
-// Add a new booking
 const addBooking = async (req, res) => {
     try {
-        const { room_id, full_name, phone, email, check_in, check_out } = req.body;
+        const { room_id, full_name, phone, email, check_in, check_out, payment_status = "unpaid", transaction_id, payer_email, amount_paid, } = req.body;
         if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
             return res.status(400).json({ error: "All fields are required" });
         }
@@ -28,11 +27,10 @@ const addBooking = async (req, res) => {
         }
         const total_price = Number(roomPrice) * nights;
         const normalizedEmail = email.trim().toLowerCase();
-        // Create booking using model
         const booking = await (0, bookingModel_1.createBooking)({
             room_id,
             room_name,
-            room_image: room_image || null, // ensure null if missing
+            room_image: room_image || null,
             full_name,
             phone,
             email: normalizedEmail,
@@ -40,6 +38,10 @@ const addBooking = async (req, res) => {
             check_out,
             nights,
             total_price,
+            payment_status,
+            transaction_id,
+            payer_email,
+            amount_paid,
         });
         res.status(201).json({ message: "Booking created successfully", booking });
     }
@@ -122,6 +124,7 @@ const deleteBooking = async (req, res) => {
     }
 };
 exports.deleteBooking = deleteBooking;
+// Booking stats remain unchanged
 const getBookingStats = async (_req, res) => {
     try {
         const now = new Date();

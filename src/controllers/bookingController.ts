@@ -2,10 +2,21 @@ import { Request, Response } from "express";
 import { createBooking, getAllBookings } from "../models/bookingModel";
 import db from "../config/db";
 
-// Add a new booking
 export const addBooking = async (req: Request, res: Response) => {
   try {
-    const { room_id, full_name, phone, email, check_in, check_out } = req.body;
+    const {
+      room_id,
+      full_name,
+      phone,
+      email,
+      check_in,
+      check_out,
+      payment_status = "unpaid",
+      transaction_id,
+      payer_email,
+      amount_paid,
+    } = req.body;
+
     if (!room_id || !full_name || !phone || !email || !check_in || !check_out) {
       return res.status(400).json({ error: "All fields are required" });
     }
@@ -35,11 +46,10 @@ export const addBooking = async (req: Request, res: Response) => {
     const total_price = Number(roomPrice) * nights;
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Create booking using model
     const booking = await createBooking({
       room_id,
       room_name,
-      room_image: room_image || null, // ensure null if missing
+      room_image: room_image || null,
       full_name,
       phone,
       email: normalizedEmail,
@@ -47,6 +57,10 @@ export const addBooking = async (req: Request, res: Response) => {
       check_out,
       nights,
       total_price,
+      payment_status,
+      transaction_id,
+      payer_email,
+      amount_paid,
     });
 
     res.status(201).json({ message: "Booking created successfully", booking });
@@ -142,6 +156,7 @@ export const deleteBooking = async (req: Request, res: Response) => {
   }
 };
 
+// Booking stats remain unchanged
 export const getBookingStats = async (_req: Request, res: Response) => {
   try {
     const now = new Date();
