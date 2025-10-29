@@ -11,6 +11,7 @@ require("./config/db");
 const userRoutes_1 = __importDefault(require("./routes/userRoutes"));
 const adminRoutes_1 = __importDefault(require("./routes/adminRoutes"));
 const roomRoutes_1 = __importDefault(require("./routes/roomRoutes"));
+const paymentRoutes_1 = __importDefault(require("./routes/paymentRoutes"));
 const bookingRoutes_1 = __importDefault(require("./routes/bookingRoutes"));
 const app = (0, express_1.default)();
 const PORT = parseInt(process.env.PORT || '3000', 10);
@@ -20,6 +21,7 @@ app.use('/api/users', userRoutes_1.default);
 app.use('/api/admin', adminRoutes_1.default);
 app.use('/api/rooms', roomRoutes_1.default);
 app.use('/api/bookings', bookingRoutes_1.default);
+app.use("/api", paymentRoutes_1.default);
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running at http://0.0.0.0:${PORT}`);
 });

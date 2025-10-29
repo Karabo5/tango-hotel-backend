@@ -9,6 +9,7 @@ import './config/db';
 import userRoutes from './routes/userRoutes';
 import adminRoutes from './routes/adminRoutes';
 import roomRouter from './routes/roomRoutes';
+import paymentRoutes from "./routes/paymentRoutes";
 
 import bookingRoutes from './routes/bookingRoutes';
 
@@ -22,6 +23,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/rooms', roomRouter);
 app.use('/api/bookings', bookingRoutes);
+app.use("/api", paymentRoutes);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running at http://0.0.0.0:${PORT}`);
