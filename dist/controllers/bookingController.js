@@ -21,9 +21,7 @@ const addBooking = async (req, res) => {
         const checkOutDate = new Date(check_out);
         const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
         if (nights <= 0) {
-            return res
-                .status(400)
-                .json({ error: "Check-out date must be after check-in date" });
+            return res.status(400).json({ error: "Check-out date must be after check-in date" });
         }
         const total_price = Number(roomPrice) * nights;
         const normalizedEmail = email.trim().toLowerCase();
@@ -51,7 +49,7 @@ const addBooking = async (req, res) => {
     }
 };
 exports.addBooking = addBooking;
-// Fetch all bookings
+// ✅ Fetch all bookings
 const fetchBookings = async (_req, res) => {
     try {
         const bookings = await (0, bookingModel_1.getAllBookings)();
@@ -63,7 +61,7 @@ const fetchBookings = async (_req, res) => {
     }
 };
 exports.fetchBookings = fetchBookings;
-// Fetch bookings by email
+// ✅ Fetch bookings by email
 const fetchBookingsByEmail = async (req, res) => {
     try {
         const { email } = req.params;
@@ -84,7 +82,7 @@ const fetchBookingsByEmail = async (req, res) => {
     }
 };
 exports.fetchBookingsByEmail = fetchBookingsByEmail;
-// Update booking
+// ✅ Update booking
 const updateBooking = async (req, res) => {
     try {
         const { id } = req.params;
@@ -109,7 +107,7 @@ const updateBooking = async (req, res) => {
     }
 };
 exports.updateBooking = updateBooking;
-// Delete booking
+// ✅ Delete booking
 const deleteBooking = async (req, res) => {
     try {
         const { id } = req.params;
@@ -124,7 +122,7 @@ const deleteBooking = async (req, res) => {
     }
 };
 exports.deleteBooking = deleteBooking;
-// Booking stats remain unchanged
+// ✅ Booking stats
 const getBookingStats = async (_req, res) => {
     try {
         const now = new Date();

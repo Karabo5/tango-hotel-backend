@@ -15,11 +15,10 @@ export interface Booking {
   created_at?: string;
 
   payment_status?: "unpaid" | "paid";
-  transaction_id?: string;
-  payer_email?: string;
-  amount_paid?: string;
+  transaction_id?: string | null;
+  payer_email?: string | null;
+  amount_paid?: string | null;
 }
-
 
 export interface NewBooking {
   room_id: number;
@@ -34,7 +33,7 @@ export interface NewBooking {
   nights?: number;
 
   payment_status?: "unpaid" | "paid";
-  transaction_id?: string;
-  payer_email?: string;
-  amount_paid?: string;
+  transaction_id?: string | null;
+  payer_email?: string | null;
+  amount_paid?: string | null;
 }
