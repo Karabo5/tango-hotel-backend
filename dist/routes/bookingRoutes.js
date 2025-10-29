@@ -8,4 +8,5 @@ router.get("/", bookingController_1.fetchBookings);
 router.get("/user/:email", bookingController_1.fetchBookingsByEmail);
 router.put("/:id", bookingController_1.updateBooking);
 router.delete("/:id", bookingController_1.deleteBooking);
+router.get("/stats", bookingController_1.getBookingStats);
 exports.default = router;

@@ -112,12 +112,10 @@ export const updateBooking = async (req: Request, res: Response) => {
     if (result.rowCount === 0)
       return res.status(404).json({ error: "Booking not found" });
 
-    res
-      .status(200)
-      .json({
-        message: "Booking updated successfully",
-        booking: result.rows[0],
-      });
+    res.status(200).json({
+      message: "Booking updated successfully",
+      booking: result.rows[0],
+    });
   } catch (error) {
     console.error("Error updating booking:", error);
     res.status(500).json({ error: "Failed to update booking" });
@@ -141,5 +139,83 @@ export const deleteBooking = async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error deleting booking:", error);
     res.status(500).json({ error: "Failed to delete booking" });
+  }
+};
+
+export const getBookingStats = async (_req: Request, res: Response) => {
+  try {
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay());
+    const lastWeekStart = new Date(startOfWeek);
+    lastWeekStart.setDate(startOfWeek.getDate() - 7);
+    const lastWeekEnd = new Date(startOfWeek);
+
+    const revenueResult = await db.query(
+      `SELECT SUM(total_price) AS total FROM bookings WHERE created_at >= $1`,
+      [startOfWeek]
+    );
+    const totalRevenue = Number(revenueResult.rows[0].total || 0);
+
+    const lastRevenueResult = await db.query(
+      `SELECT SUM(total_price) AS total FROM bookings WHERE created_at >= $1 AND created_at < $2`,
+      [lastWeekStart, lastWeekEnd]
+    );
+    const lastRevenue = Number(lastRevenueResult.rows[0].total || 0);
+
+    const bookingsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE created_at >= $1`,
+      [startOfWeek]
+    );
+    const newBookings = Number(bookingsResult.rows[0].count || 0);
+
+    const lastBookingsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE created_at >= $1 AND created_at < $2`,
+      [lastWeekStart, lastWeekEnd]
+    );
+    const lastBookings = Number(lastBookingsResult.rows[0].count || 0);
+
+    const checkInsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE check_in >= $1 AND check_in <= $2`,
+      [startOfWeek, now]
+    );
+    const checkIns = Number(checkInsResult.rows[0].count || 0);
+
+    const lastCheckInsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE check_in >= $1 AND check_in < $2`,
+      [lastWeekStart, lastWeekEnd]
+    );
+    const lastCheckIns = Number(lastCheckInsResult.rows[0].count || 0);
+
+    const checkOutsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE check_out >= $1 AND check_out <= $2`,
+      [startOfWeek, now]
+    );
+    const checkOuts = Number(checkOutsResult.rows[0].count || 0);
+
+    const lastCheckOutsResult = await db.query(
+      `SELECT COUNT(*) FROM bookings WHERE check_out >= $1 AND check_out < $2`,
+      [lastWeekStart, lastWeekEnd]
+    );
+    const lastCheckOuts = Number(lastCheckOutsResult.rows[0].count || 0);
+
+    const percentChange = (current: number, previous: number) =>
+      previous === 0 ? 100 : ((current - previous) / previous) * 100;
+
+    res.status(200).json({
+      totalRevenue,
+      newBookings,
+      checkIns,
+      checkOuts,
+      changes: {
+        revenue: percentChange(totalRevenue, lastRevenue),
+        bookings: percentChange(newBookings, lastBookings),
+        checkIns: percentChange(checkIns, lastCheckIns),
+        checkOuts: percentChange(checkOuts, lastCheckOuts),
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching booking stats:", error);
+    res.status(500).json({ error: "Failed to fetch booking stats" });
   }
 };
