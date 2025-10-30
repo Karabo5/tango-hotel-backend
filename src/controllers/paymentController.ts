@@ -19,7 +19,6 @@ export const verifyPayment = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Missing booking ID" });
     }
 
-    // ✅ Verify payment via PayPal SDK
     const request = new checkoutNodeJssdk.orders.OrdersGetRequest(orderID);
     const response = await client.execute(request);
 
@@ -31,22 +30,20 @@ export const verifyPayment = async (req: Request, res: Response) => {
 
       console.log("💳 Transaction verified:", transactionId);
 
-      // ✅ 1. Update booking status
       const updatedBooking = await updateBookingPayment(
         bookingData.id,
         "paid",
         transactionId,
         payerEmail,
-        amount // <-- keep as number
+        amount
       );
 
-      // ✅ 2. Record payment in DB
       const paymentRecord = await createPayment({
         booking_id: bookingData.id,
         transaction_id: transactionId,
         payer_email: payerEmail,
-        amount, // <-- keep as number
-        status: "completed",
+        amount, 
+        status: "Paid",
       });
 
       console.log("✅ Payment recorded:", paymentRecord);
@@ -61,7 +58,7 @@ export const verifyPayment = async (req: Request, res: Response) => {
 
     return res.status(400).json({ success: false, message: "Payment not completed" });
   } catch (error) {
-    console.error("❌ PayPal verification error:", error);
+    console.error("PayPal verification error:", error);
     return res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
