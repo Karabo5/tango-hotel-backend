@@ -54,7 +54,6 @@ const registerUser = async (req, res) => {
     }
 };
 exports.registerUser = registerUser;
-// ✅ LOGIN
 const loginUser = async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -96,13 +95,25 @@ const loginUser = async (req, res) => {
     }
 };
 exports.loginUser = loginUser;
-// ✅ GET USER PROFILE
 const getUserProfile = async (req, res) => {
     try {
-        // Check both JWT payload and route param
-        const userId = req.user?.userId ||
-            (req.params.userId ? Number(req.params.userId) : undefined);
+        let userId;
+        // Token-based access (e.g., /profile with verifyUserToken middleware)
+        if (req.user?.userId) {
+            userId = req.user.userId;
+        }
+        // Param-based access (e.g., /users/:userId)
+        if (req.params.userId) {
+            const parsedId = Number(req.params.userId);
+            if (!isNaN(parsedId)) {
+                userId = parsedId;
+            }
+        }
         if (!userId || isNaN(userId)) {
+            console.warn("Invalid or missing user ID", {
+                tokenUser: req.user,
+                paramUserId: req.params.userId,
+            });
             return res.status(400).json({ error: "Invalid or missing user ID" });
         }
         const user = await (0, userModel_1.getUserById)(userId);
@@ -116,7 +127,6 @@ const getUserProfile = async (req, res) => {
     }
 };
 exports.getUserProfile = getUserProfile;
-// ✅ DELETE USER
 const removeUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     try {
@@ -131,7 +141,6 @@ const removeUserProfile = async (req, res) => {
     }
 };
 exports.removeUserProfile = removeUserProfile;
-// ✅ EDIT USER
 const editUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     const { firstname, lastname, email, password, contact } = req.body;
@@ -153,7 +162,6 @@ const editUserProfile = async (req, res) => {
     }
 };
 exports.editUserProfile = editUserProfile;
-// ✅ USER STATS
 const getUserStats = async (_req, res) => {
     try {
         const result = await db_1.default.query("SELECT created_at FROM users ORDER BY created_at ASC");
@@ -181,7 +189,6 @@ const getUserStats = async (_req, res) => {
     }
 };
 exports.getUserStats = getUserStats;
-// ✅ GET ALL USERS
 const getAllUsers = async (_req, res) => {
     try {
         const result = await db_1.default.query("SELECT id, firstname, lastname, email, contact, created_at FROM users ORDER BY created_at DESC");
