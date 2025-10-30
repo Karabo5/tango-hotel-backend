@@ -46,7 +46,20 @@ const getBookingById = async (id) => {
 };
 exports.getBookingById = getBookingById;
 const getAllBookings = async () => {
-    const result = await db_1.default.query(`SELECT * FROM bookings ORDER BY created_at DESC`);
+    const result = await db_1.default.query(`
+    SELECT 
+      b.*, 
+      CASE 
+        WHEN LOWER(p.status) IN ('paid', 'completed') THEN 'paid'
+        ELSE 'pending'
+      END AS payment_status,
+      p.amount AS payment_amount,
+      p.payer_email,
+      p.transaction_id
+    FROM bookings b
+    LEFT JOIN payments p ON b.id = p.booking_id
+    ORDER BY b.created_at DESC
+  `);
     return result.rows;
 };
 exports.getAllBookings = getAllBookings;

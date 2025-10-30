@@ -16,7 +16,7 @@ export interface Booking {
   payer_email?: string | null;
   amount_paid?: number | null;
   created_at?: Date;
-  nights?: number; // Read-only from DB
+  nights?: number; 
 }
 
 export const createBooking = async (booking: Booking) => {
@@ -89,6 +89,21 @@ export const getBookingById = async (id: string) => {
 };
 
 export const getAllBookings = async () => {
-  const result = await pool.query(`SELECT * FROM bookings ORDER BY created_at DESC`);
+  const result = await pool.query(`
+    SELECT 
+      b.*, 
+      CASE 
+        WHEN LOWER(p.status) IN ('paid', 'completed') THEN 'paid'
+        ELSE 'pending'
+      END AS payment_status,
+      p.amount AS payment_amount,
+      p.payer_email,
+      p.transaction_id
+    FROM bookings b
+    LEFT JOIN payments p ON b.id = p.booking_id
+    ORDER BY b.created_at DESC
+  `);
+
   return result.rows;
 };
+
