@@ -21,7 +21,7 @@ app.use('/api/users', userRoutes_1.default);
 app.use('/api/admin', adminRoutes_1.default);
 app.use('/api/rooms', roomRoutes_1.default);
 app.use('/api/bookings', bookingRoutes_1.default);
-app.use("/api", paymentRoutes_1.default);
+app.use("/api/bookings", paymentRoutes_1.default);
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running at http://0.0.0.0:${PORT}`);
 });
