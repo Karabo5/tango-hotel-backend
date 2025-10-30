@@ -227,3 +227,23 @@ export const getBookingStats = async (_req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to fetch booking stats" });
   }
 };
+
+export const getMonthlyBookings = async (_req: Request, res: Response) => {
+  try {
+    const result = await db.query(`
+      SELECT 
+        TO_CHAR(DATE_TRUNC('month', created_at), 'Mon') AS month,
+        COUNT(*) FILTER (WHERE payment_status != 'cancelled') AS booked,
+        COUNT(*) FILTER (WHERE payment_status = 'cancelled') AS cancelled
+      FROM bookings
+      WHERE EXTRACT(YEAR FROM created_at) = EXTRACT(YEAR FROM CURRENT_DATE)
+      GROUP BY DATE_TRUNC('month', created_at)
+      ORDER BY DATE_TRUNC('month', created_at);
+    `);
+
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Error fetching monthly bookings:", error);
+    res.status(500).json({ error: "Failed to fetch monthly bookings" });
+  }
+};

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getBookingStats = exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
+exports.getMonthlyBookings = exports.getBookingStats = exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
 const bookingModel_1 = require("../models/bookingModel");
 const db_1 = __importDefault(require("../config/db"));
 const addBooking = async (req, res) => {
@@ -162,3 +162,23 @@ const getBookingStats = async (_req, res) => {
     }
 };
 exports.getBookingStats = getBookingStats;
+const getMonthlyBookings = async (_req, res) => {
+    try {
+        const result = await db_1.default.query(`
+      SELECT 
+        TO_CHAR(DATE_TRUNC('month', created_at), 'Mon') AS month,
+        COUNT(*) FILTER (WHERE payment_status != 'cancelled') AS booked,
+        COUNT(*) FILTER (WHERE payment_status = 'cancelled') AS cancelled
+      FROM bookings
+      WHERE EXTRACT(YEAR FROM created_at) = EXTRACT(YEAR FROM CURRENT_DATE)
+      GROUP BY DATE_TRUNC('month', created_at)
+      ORDER BY DATE_TRUNC('month', created_at);
+    `);
+        res.status(200).json(result.rows);
+    }
+    catch (error) {
+        console.error("Error fetching monthly bookings:", error);
+        res.status(500).json({ error: "Failed to fetch monthly bookings" });
+    }
+};
+exports.getMonthlyBookings = getMonthlyBookings;
