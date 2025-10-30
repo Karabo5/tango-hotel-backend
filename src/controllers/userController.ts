@@ -11,6 +11,7 @@ import {
 } from "../models/userModel";
 import { NewUser } from "../types/userTypes";
 
+// ✅ Extend Express Request type to include `user`
 declare global {
   namespace Express {
     interface Request {
@@ -24,6 +25,7 @@ declare global {
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
+// ✅ REGISTER
 export const registerUser = async (req: Request, res: Response): Promise<void> => {
   const { firstname, lastname, email, password, contact }: NewUser = req.body;
 
@@ -75,17 +77,12 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
   }
 };
 
+// ✅ LOGIN
 export const loginUser = async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body;
 
   if (!email || !password) {
     res.status(400).json({ error: "Email and password are required" });
-    return;
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    res.status(400).json({ error: "Invalid email format" });
     return;
   }
 
@@ -106,11 +103,9 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       throw new Error("JWT_SECRET environment variable is not set.");
     }
 
-    const token = jwt.sign(
-      { userId: user.id, email: user.email },
-      JWT_SECRET,
-      { expiresIn: "1h" }
-    );
+    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
     res.status(200).json({
       message: "Login successful",
@@ -129,10 +124,14 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+// ✅ GET USER PROFILE
 export const getUserProfile = async (req: Request, res: Response) => {
   try {
-    // use JWT payload first, fallback to route param
-    const userId = req.user?.userId ?? Number(req.params.userId);
+    // Check both JWT payload and route param
+    const userId =
+      req.user?.userId ||
+      (req.params.userId ? Number(req.params.userId) : undefined);
+
     if (!userId || isNaN(userId)) {
       return res.status(400).json({ error: "Invalid or missing user ID" });
     }
@@ -147,6 +146,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
   }
 };
 
+// ✅ DELETE USER
 export const removeUserProfile = async (req: Request, res: Response) => {
   const id = Number(req.params.userId);
   try {
@@ -159,6 +159,7 @@ export const removeUserProfile = async (req: Request, res: Response) => {
   }
 };
 
+// ✅ EDIT USER
 export const editUserProfile = async (req: Request, res: Response) => {
   const id = Number(req.params.userId);
   const { firstname, lastname, email, password, contact } = req.body;
@@ -178,25 +179,11 @@ export const editUserProfile = async (req: Request, res: Response) => {
   }
 };
 
+// ✅ USER STATS
 export const getUserStats = async (_req: Request, res: Response) => {
   try {
     const result = await db.query("SELECT created_at FROM users ORDER BY created_at ASC");
     const users = result.rows;
-
-    if (users.length === 0) {
-      return res.status(200).json({
-        totalUsers: 0,
-        weekly: [
-          { day: "Sun", guests: 0 },
-          { day: "Mon", guests: 0 },
-          { day: "Tue", guests: 0 },
-          { day: "Wed", guests: 0 },
-          { day: "Thu", guests: 0 },
-          { day: "Fri", guests: 0 },
-          { day: "Sat", guests: 0 },
-        ],
-      });
-    }
 
     const totalUsers = users.length;
     const now = new Date();
@@ -205,32 +192,26 @@ export const getUserStats = async (_req: Request, res: Response) => {
     startOfWeek.setHours(0, 0, 0, 0);
 
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const counts: Record<string, number> = {};
-    days.forEach((d) => (counts[d] = 0));
+    const counts: Record<string, number> = Object.fromEntries(days.map((d) => [d, 0]));
 
     users.forEach((row) => {
       const createdAt = new Date(row.created_at);
       if (createdAt >= startOfWeek) {
         const day = createdAt.toLocaleString("en-US", { weekday: "short" });
-        counts[day] = (counts[day] || 0) + 1;
+        counts[day]++;
       }
     });
 
-    const weekly = days.map((day) => ({
-      day,
-      guests: counts[day],
-    }));
+    const weekly = days.map((day) => ({ day, guests: counts[day] }));
 
-    res.status(200).json({
-      totalUsers,
-      weekly,
-    });
+    res.status(200).json({ totalUsers, weekly });
   } catch (error) {
     console.error("Error fetching user stats:", error);
     res.status(500).json({ error: "Failed to fetch user stats" });
   }
 };
 
+// ✅ GET ALL USERS
 export const getAllUsers = async (_req: Request, res: Response) => {
   try {
     const result = await db.query(

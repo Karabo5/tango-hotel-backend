@@ -5,6 +5,7 @@ const userController_1 = require("../controllers/userController");
 const authMiddleware_1 = require("../middleware/authMiddleware");
 const userModel_1 = require("../models/userModel");
 const router = (0, express_1.Router)();
+// ✅ userRoutes.ts
 router.post('/register', userController_1.registerUser);
 router.post('/login', userController_1.loginUser);
 router.get('/profile', authMiddleware_1.verifyUserToken, async (req, res) => {
@@ -24,9 +25,9 @@ router.get('/profile', authMiddleware_1.verifyUserToken, async (req, res) => {
         res.status(500).json({ error: 'Internal server error' });
     }
 });
+router.get('/stats', authMiddleware_1.verifyAdminToken, userController_1.getUserStats);
+router.get('/', userController_1.getAllUsers);
 router.get('/:userId', userController_1.getUserProfile);
 router.put('/:userId', userController_1.editUserProfile);
 router.delete('/:userId', userController_1.removeUserProfile);
-router.get('/', userController_1.getAllUsers);
-router.get("/stats", authMiddleware_1.verifyAdminToken, userController_1.getUserStats);
 exports.default = router;

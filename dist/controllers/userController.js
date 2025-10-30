@@ -9,6 +9,7 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const db_1 = __importDefault(require("../config/db"));
 const userModel_1 = require("../models/userModel");
 const JWT_SECRET = process.env.JWT_SECRET;
+// ✅ REGISTER
 const registerUser = async (req, res) => {
     const { firstname, lastname, email, password, contact } = req.body;
     if (!firstname || !lastname || !email || !password || !contact) {
@@ -53,15 +54,11 @@ const registerUser = async (req, res) => {
     }
 };
 exports.registerUser = registerUser;
+// ✅ LOGIN
 const loginUser = async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
         res.status(400).json({ error: "Email and password are required" });
-        return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-        res.status(400).json({ error: "Invalid email format" });
         return;
     }
     try {
@@ -78,7 +75,9 @@ const loginUser = async (req, res) => {
         if (!JWT_SECRET) {
             throw new Error("JWT_SECRET environment variable is not set.");
         }
-        const token = jsonwebtoken_1.default.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: "1h" });
+        const token = jsonwebtoken_1.default.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
+            expiresIn: "1h",
+        });
         res.status(200).json({
             message: "Login successful",
             token,
@@ -97,10 +96,12 @@ const loginUser = async (req, res) => {
     }
 };
 exports.loginUser = loginUser;
+// ✅ GET USER PROFILE
 const getUserProfile = async (req, res) => {
     try {
-        // use JWT payload first, fallback to route param
-        const userId = req.user?.userId ?? Number(req.params.userId);
+        // Check both JWT payload and route param
+        const userId = req.user?.userId ||
+            (req.params.userId ? Number(req.params.userId) : undefined);
         if (!userId || isNaN(userId)) {
             return res.status(400).json({ error: "Invalid or missing user ID" });
         }
@@ -115,6 +116,7 @@ const getUserProfile = async (req, res) => {
     }
 };
 exports.getUserProfile = getUserProfile;
+// ✅ DELETE USER
 const removeUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     try {
@@ -129,6 +131,7 @@ const removeUserProfile = async (req, res) => {
     }
 };
 exports.removeUserProfile = removeUserProfile;
+// ✅ EDIT USER
 const editUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     const { firstname, lastname, email, password, contact } = req.body;
@@ -150,47 +153,27 @@ const editUserProfile = async (req, res) => {
     }
 };
 exports.editUserProfile = editUserProfile;
+// ✅ USER STATS
 const getUserStats = async (_req, res) => {
     try {
         const result = await db_1.default.query("SELECT created_at FROM users ORDER BY created_at ASC");
         const users = result.rows;
-        if (users.length === 0) {
-            return res.status(200).json({
-                totalUsers: 0,
-                weekly: [
-                    { day: "Sun", guests: 0 },
-                    { day: "Mon", guests: 0 },
-                    { day: "Tue", guests: 0 },
-                    { day: "Wed", guests: 0 },
-                    { day: "Thu", guests: 0 },
-                    { day: "Fri", guests: 0 },
-                    { day: "Sat", guests: 0 },
-                ],
-            });
-        }
         const totalUsers = users.length;
         const now = new Date();
         const startOfWeek = new Date(now);
         startOfWeek.setDate(now.getDate() - now.getDay());
         startOfWeek.setHours(0, 0, 0, 0);
         const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        const counts = {};
-        days.forEach((d) => (counts[d] = 0));
+        const counts = Object.fromEntries(days.map((d) => [d, 0]));
         users.forEach((row) => {
             const createdAt = new Date(row.created_at);
             if (createdAt >= startOfWeek) {
                 const day = createdAt.toLocaleString("en-US", { weekday: "short" });
-                counts[day] = (counts[day] || 0) + 1;
+                counts[day]++;
             }
         });
-        const weekly = days.map((day) => ({
-            day,
-            guests: counts[day],
-        }));
-        res.status(200).json({
-            totalUsers,
-            weekly,
-        });
+        const weekly = days.map((day) => ({ day, guests: counts[day] }));
+        res.status(200).json({ totalUsers, weekly });
     }
     catch (error) {
         console.error("Error fetching user stats:", error);
@@ -198,6 +181,7 @@ const getUserStats = async (_req, res) => {
     }
 };
 exports.getUserStats = getUserStats;
+// ✅ GET ALL USERS
 const getAllUsers = async (_req, res) => {
     try {
         const result = await db_1.default.query("SELECT id, firstname, lastname, email, contact, created_at FROM users ORDER BY created_at DESC");
