@@ -5,7 +5,6 @@ const userController_1 = require("../controllers/userController");
 const authMiddleware_1 = require("../middleware/authMiddleware");
 const userModel_1 = require("../models/userModel");
 const router = (0, express_1.Router)();
-// ✅ userRoutes.ts
 router.post('/register', userController_1.registerUser);
 router.post('/login', userController_1.loginUser);
 router.get('/profile', authMiddleware_1.verifyUserToken, async (req, res) => {
@@ -30,4 +29,5 @@ router.get('/', userController_1.getAllUsers);
 router.get('/:userId', userController_1.getUserProfile);
 router.put('/:userId', userController_1.editUserProfile);
 router.delete('/:userId', userController_1.removeUserProfile);
+console.log('Incoming path:', decodeURIComponent(router.stack?.[0]?.route?.path || ''));
 exports.default = router;

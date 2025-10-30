@@ -17,8 +17,6 @@ interface AuthenticatedRequest extends Request {
   user?: { userId: number; email: string };
 }
 
-// ✅ userRoutes.ts
-
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 
@@ -50,5 +48,7 @@ router.get('/', getAllUsers);
 router.get('/:userId', getUserProfile);
 router.put('/:userId', editUserProfile);
 router.delete('/:userId', removeUserProfile);
+
+console.log('Incoming path:', decodeURIComponent(router.stack?.[0]?.route?.path || ''));
 
 export default router;
