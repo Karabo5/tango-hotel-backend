@@ -14,14 +14,8 @@ const verifyPayment = async (req, res) => {
         const response = await paypalClient_1.default.execute(request);
         if (response.result.status === "COMPLETED") {
             const transaction = response.result;
-            const newBooking = await (0, bookingModel_1.createBooking)({
-                ...bookingData,
-                payment_status: "paid",
-                transaction_id: transaction.id,
-                payer_email: transaction.payer.email_address,
-                amount_paid: transaction.purchase_units[0].amount.value,
-            });
-            return res.status(200).json({ success: true, booking: newBooking });
+            const updatedBooking = await (0, bookingModel_1.updateBookingPayment)(bookingData.id, "paid", transaction.id, transaction.payer.email_address, transaction.purchase_units[0].amount.value);
+            return res.status(200).json({ success: true, booking: updatedBooking });
         }
         else {
             return res.status(400).json({ success: false, message: "Payment not completed" });

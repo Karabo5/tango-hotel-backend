@@ -49,7 +49,6 @@ const addBooking = async (req, res) => {
     }
 };
 exports.addBooking = addBooking;
-// ✅ Fetch all bookings
 const fetchBookings = async (_req, res) => {
     try {
         const bookings = await (0, bookingModel_1.getAllBookings)();
@@ -61,7 +60,6 @@ const fetchBookings = async (_req, res) => {
     }
 };
 exports.fetchBookings = fetchBookings;
-// ✅ Fetch bookings by email
 const fetchBookingsByEmail = async (req, res) => {
     try {
         const { email } = req.params;
@@ -82,7 +80,6 @@ const fetchBookingsByEmail = async (req, res) => {
     }
 };
 exports.fetchBookingsByEmail = fetchBookingsByEmail;
-// ✅ Update booking
 const updateBooking = async (req, res) => {
     try {
         const { id } = req.params;
@@ -107,7 +104,6 @@ const updateBooking = async (req, res) => {
     }
 };
 exports.updateBooking = updateBooking;
-// ✅ Delete booking
 const deleteBooking = async (req, res) => {
     try {
         const { id } = req.params;
@@ -122,7 +118,6 @@ const deleteBooking = async (req, res) => {
     }
 };
 exports.deleteBooking = deleteBooking;
-// ✅ Booking stats
 const getBookingStats = async (_req, res) => {
     try {
         const now = new Date();

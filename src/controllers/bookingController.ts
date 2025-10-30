@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
-import { createBooking, getAllBookings } from "../models/bookingModel";
+import {
+  createBooking,
+  getAllBookings,
+} from "../models/bookingModel";
 import db from "../config/db";
 
 export const addBooking = async (req: Request, res: Response) => {
@@ -68,7 +71,6 @@ export const addBooking = async (req: Request, res: Response) => {
   }
 };
 
-// ✅ Fetch all bookings
 export const fetchBookings = async (_req: Request, res: Response) => {
   try {
     const bookings = await getAllBookings();
@@ -79,7 +81,6 @@ export const fetchBookings = async (_req: Request, res: Response) => {
   }
 };
 
-// ✅ Fetch bookings by email
 export const fetchBookingsByEmail = async (req: Request, res: Response) => {
   try {
     const { email } = req.params;
@@ -104,7 +105,6 @@ export const fetchBookingsByEmail = async (req: Request, res: Response) => {
   }
 };
 
-// ✅ Update booking
 export const updateBooking = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -134,7 +134,6 @@ export const updateBooking = async (req: Request, res: Response) => {
   }
 };
 
-// ✅ Delete booking
 export const deleteBooking = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -151,7 +150,6 @@ export const deleteBooking = async (req: Request, res: Response) => {
   }
 };
 
-// ✅ Booking stats
 export const getBookingStats = async (_req: Request, res: Response) => {
   try {
     const now = new Date();

@@ -45,6 +45,29 @@ export const createBooking = async (booking: NewBooking): Promise<Booking> => {
   return result.rows[0];
 };
 
+export const updateBookingPayment = async (
+  bookingId: string,
+  payment_status: "paid",
+  transaction_id: string,
+  payer_email: string,
+  amount_paid: string
+): Promise<Booking> => {
+  const result = await pool.query(
+    `
+    UPDATE bookings
+    SET payment_status = $1,
+        transaction_id = $2,
+        payer_email = $3,
+        amount_paid = $4
+    WHERE id = $5
+    RETURNING *;
+    `,
+    [payment_status, transaction_id, payer_email, amount_paid, bookingId]
+  );
+
+  return result.rows[0];
+};
+
 export const getAllBookings = async (): Promise<Booking[]> => {
   const result = await pool.query("SELECT * FROM bookings ORDER BY created_at DESC;");
   return result.rows;
