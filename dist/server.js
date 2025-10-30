@@ -17,6 +17,10 @@ const app = (0, express_1.default)();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
+app.use((req, _res, next) => {
+    console.log(`➡️  ${req.method} ${req.url}`);
+    next();
+});
 app.use('/api/users', userRoutes_1.default);
 app.use('/api/admin', adminRoutes_1.default);
 app.use('/api/rooms', roomRoutes_1.default);
