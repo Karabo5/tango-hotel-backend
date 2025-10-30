@@ -1,8 +1,15 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { findUserByEmail, createUser, getUserById, deleteUser, updateUserProfile } from '../models/userModel';
-import { NewUser } from '../types/userTypes';
 import jwt from 'jsonwebtoken';
+import db from '../config/db';
+import {
+  findUserByEmail,
+  createUser,
+  getUserById,
+  deleteUser,
+  updateUserProfile,
+} from '../models/userModel';
+import { NewUser } from '../types/userTypes';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -30,7 +37,6 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     return;
   }
 
-
   const contactRegex = /^\d{10,15}$/;
   if (!contactRegex.test(contact)) {
     res.status(400).json({
@@ -47,7 +53,6 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-
     const newUser = await createUser(firstname, lastname, email, hashedPassword, contact);
 
     res.status(201).json({
@@ -56,7 +61,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-    console.error(' Registration error:', errorMessage);
+    console.error('Registration error:', errorMessage);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -76,7 +81,6 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
   }
 
   try {
-    
     const user = await findUserByEmail(email);
     if (!user) {
       res.status(404).json({ error: 'User not found' });
@@ -89,16 +93,15 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET environment variable is not set.');
-}
+    if (!JWT_SECRET) {
+      throw new Error('JWT_SECRET environment variable is not set.');
+    }
 
-const token = jwt.sign(
-  { userId: user.id, email: user.email },
-  JWT_SECRET,
-  { expiresIn: '1h' }
-);
+    const token = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: '1h' }
+    );
 
     res.status(200).json({
       message: 'Login successful',
@@ -113,13 +116,13 @@ const token = jwt.sign(
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-    console.error(' Login error:', errorMessage);
+    console.error('Login error:', errorMessage);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
 export const getUserProfile = async (req: Request, res: Response) => {
-   const id = Number(req.params.userId); 
+  const id = Number(req.params.userId);
   try {
     const user = await getUserById(id);
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -131,7 +134,7 @@ export const getUserProfile = async (req: Request, res: Response) => {
 };
 
 export const removeUserProfile = async (req: Request, res: Response) => {
-   const id = Number(req.params.userId); 
+  const id = Number(req.params.userId);
   try {
     const deleted = await deleteUser(id);
     if (!deleted) return res.status(404).json({ error: 'User not found' });
@@ -146,11 +149,69 @@ export const editUserProfile = async (req: Request, res: Response) => {
   const id = Number(req.params.userId);
   const { firstname, lastname, email, password, contact } = req.body;
   try {
-    const updatedUser = await updateUserProfile(id, { firstname, lastname, email, password, contact });
+    const updatedUser = await updateUserProfile(id, {
+      firstname,
+      lastname,
+      email,
+      password,
+      contact,
+    });
     if (!updatedUser) return res.status(404).json({ error: 'User not found' });
     res.status(200).json({ message: 'Profile updated', user: updatedUser });
   } catch (err) {
     console.error('Error updating profile:', err);
     res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const getUserStats = async (_req: Request, res: Response) => {
+  try {
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay());
+
+    const totalUsersResult = await db.query('SELECT COUNT(*) FROM users');
+    const totalUsers = Number(totalUsersResult.rows[0].count || 0);
+
+    const usersResult = await db.query(
+      `SELECT created_at FROM users WHERE created_at >= $1 ORDER BY created_at ASC`,
+      [startOfWeek]
+    );
+
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const counts: Record<string, number> = {};
+    days.forEach((d) => (counts[d] = 0));
+
+    usersResult.rows.forEach((row) => {
+      const day = new Date(row.created_at).toLocaleString('en-US', {
+        weekday: 'short',
+      });
+      counts[day] = (counts[day] || 0) + 1;
+    });
+
+    const weekly = days.map((day) => ({
+      day,
+      guests: counts[day],
+    }));
+
+    res.status(200).json({
+      totalUsers,
+      weekly,
+    });
+  } catch (error) {
+    console.error('Error fetching user stats:', error);
+    res.status(500).json({ error: 'Failed to fetch user stats' });
+  }
+};
+
+export const getAllUsers = async (_req: Request, res: Response) => {
+  try {
+    const result = await db.query(
+      'SELECT id, firstname, lastname, email, contact, created_at FROM users ORDER BY created_at DESC'
+    );
+    res.status(200).json({ users: result.rows });
+  } catch (error) {
+    console.error('Error fetching all users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
   }
 };

@@ -5,10 +5,8 @@ const userController_1 = require("../controllers/userController");
 const authMiddleware_1 = require("../middleware/authMiddleware");
 const userModel_1 = require("../models/userModel");
 const router = (0, express_1.Router)();
-// Register and Login
 router.post('/register', userController_1.registerUser);
 router.post('/login', userController_1.loginUser);
-// Get logged-in user's profile
 router.get('/profile', authMiddleware_1.verifyUserToken, async (req, res) => {
     const userId = req.user?.userId;
     if (!userId || typeof userId !== 'number' || isNaN(userId)) {
@@ -29,4 +27,6 @@ router.get('/profile', authMiddleware_1.verifyUserToken, async (req, res) => {
 router.get('/:userId', userController_1.getUserProfile);
 router.put('/:userId', userController_1.editUserProfile);
 router.delete('/:userId', userController_1.removeUserProfile);
+router.get('/', userController_1.getAllUsers);
+router.get('/stats', userController_1.getUserStats);
 exports.default = router;

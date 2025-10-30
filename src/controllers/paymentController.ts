@@ -10,7 +10,6 @@ export const verifyPayment = async (req: Request, res: Response) => {
   try {
     console.log("🔁 Incoming bookingData:", bookingData);
 
-    // ✅ Validate booking data
     if (!bookingData) {
       return res.status(400).json({ success: false, message: "Missing booking data" });
     }

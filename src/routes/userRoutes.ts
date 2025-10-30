@@ -5,6 +5,8 @@ import {
   getUserProfile,
   removeUserProfile,
   editUserProfile,
+  getAllUsers,
+  getUserStats,
 } from '../controllers/userController';
 import { verifyUserToken } from '../middleware/authMiddleware';
 import { getUserById } from '../models/userModel';
@@ -15,11 +17,9 @@ interface AuthenticatedRequest extends Request {
   user?: { userId: number; email: string };
 }
 
-// Register and Login
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 
-// Get logged-in user's profile
 router.get('/profile', verifyUserToken, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.user?.userId;
 
@@ -41,5 +41,8 @@ router.get('/profile', verifyUserToken, async (req: AuthenticatedRequest, res: R
 router.get('/:userId', getUserProfile);
 router.put('/:userId', editUserProfile);
 router.delete('/:userId', removeUserProfile);
+
+router.get('/', getAllUsers);
+router.get('/stats', getUserStats);
 
 export default router;

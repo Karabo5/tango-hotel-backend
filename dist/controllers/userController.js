@@ -3,10 +3,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.editUserProfile = exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
+exports.getAllUsers = exports.getUserStats = exports.editUserProfile = exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
-const userModel_1 = require("../models/userModel");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+const db_1 = __importDefault(require("../config/db"));
+const userModel_1 = require("../models/userModel");
 const JWT_SECRET = process.env.JWT_SECRET;
 const registerUser = async (req, res) => {
     const { firstname, lastname, email, password, contact } = req.body;
@@ -48,7 +49,7 @@ const registerUser = async (req, res) => {
     }
     catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error(' Registration error:', errorMessage);
+        console.error('Registration error:', errorMessage);
         res.status(500).json({ error: 'Internal server error' });
     }
 };
@@ -75,7 +76,6 @@ const loginUser = async (req, res) => {
             res.status(401).json({ error: 'Invalid password' });
             return;
         }
-        const JWT_SECRET = process.env.JWT_SECRET;
         if (!JWT_SECRET) {
             throw new Error('JWT_SECRET environment variable is not set.');
         }
@@ -94,7 +94,7 @@ const loginUser = async (req, res) => {
     }
     catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error(' Login error:', errorMessage);
+        console.error('Login error:', errorMessage);
         res.status(500).json({ error: 'Internal server error' });
     }
 };
@@ -131,7 +131,13 @@ const editUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     const { firstname, lastname, email, password, contact } = req.body;
     try {
-        const updatedUser = await (0, userModel_1.updateUserProfile)(id, { firstname, lastname, email, password, contact });
+        const updatedUser = await (0, userModel_1.updateUserProfile)(id, {
+            firstname,
+            lastname,
+            email,
+            password,
+            contact,
+        });
         if (!updatedUser)
             return res.status(404).json({ error: 'User not found' });
         res.status(200).json({ message: 'Profile updated', user: updatedUser });
@@ -142,3 +148,46 @@ const editUserProfile = async (req, res) => {
     }
 };
 exports.editUserProfile = editUserProfile;
+const getUserStats = async (_req, res) => {
+    try {
+        const now = new Date();
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - now.getDay());
+        const totalUsersResult = await db_1.default.query('SELECT COUNT(*) FROM users');
+        const totalUsers = Number(totalUsersResult.rows[0].count || 0);
+        const usersResult = await db_1.default.query(`SELECT created_at FROM users WHERE created_at >= $1 ORDER BY created_at ASC`, [startOfWeek]);
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const counts = {};
+        days.forEach((d) => (counts[d] = 0));
+        usersResult.rows.forEach((row) => {
+            const day = new Date(row.created_at).toLocaleString('en-US', {
+                weekday: 'short',
+            });
+            counts[day] = (counts[day] || 0) + 1;
+        });
+        const weekly = days.map((day) => ({
+            day,
+            guests: counts[day],
+        }));
+        res.status(200).json({
+            totalUsers,
+            weekly,
+        });
+    }
+    catch (error) {
+        console.error('Error fetching user stats:', error);
+        res.status(500).json({ error: 'Failed to fetch user stats' });
+    }
+};
+exports.getUserStats = getUserStats;
+const getAllUsers = async (_req, res) => {
+    try {
+        const result = await db_1.default.query('SELECT id, firstname, lastname, email, contact, created_at FROM users ORDER BY created_at DESC');
+        res.status(200).json({ users: result.rows });
+    }
+    catch (error) {
+        console.error('Error fetching all users:', error);
+        res.status(500).json({ error: 'Failed to fetch users' });
+    }
+};
+exports.getAllUsers = getAllUsers;
