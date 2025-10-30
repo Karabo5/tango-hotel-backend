@@ -7,34 +7,51 @@ exports.verifyPayment = void 0;
 const paypalClient_1 = __importDefault(require("../services/paypalClient"));
 const checkout_server_sdk_1 = __importDefault(require("@paypal/checkout-server-sdk"));
 const bookingModel_1 = require("../models/bookingModel");
+const paymentModel_1 = require("../models/paymentModel");
 const verifyPayment = async (req, res) => {
     const { orderID, bookingData } = req.body;
     try {
-        // 🔍 Log incoming data
         console.log("🔁 Incoming bookingData:", bookingData);
-        console.log("🧾 Booking ID:", bookingData?.id);
-        if (!bookingData?.id) {
+        // ✅ Validate booking data
+        if (!bookingData) {
+            return res.status(400).json({ success: false, message: "Missing booking data" });
+        }
+        if (!bookingData.id) {
             return res.status(400).json({ success: false, message: "Missing booking ID" });
         }
+        // ✅ Verify payment via PayPal SDK
         const request = new checkout_server_sdk_1.default.orders.OrdersGetRequest(orderID);
         const response = await paypalClient_1.default.execute(request);
         if (response.result.status === "COMPLETED") {
             const transaction = response.result;
-            // 🔍 Log PayPal transaction details
-            console.log("💳 Transaction ID:", transaction.id);
-            console.log("📧 Payer Email:", transaction.payer.email_address);
-            console.log("💰 Amount Paid:", transaction.purchase_units[0].amount.value);
-            const updatedBooking = await (0, bookingModel_1.updateBookingPayment)(bookingData.id, "paid", transaction.id, transaction.payer.email_address, transaction.purchase_units[0].amount.value);
-            console.log("✅ Booking updated:", updatedBooking);
-            return res.status(200).json({ success: true, booking: updatedBooking });
+            const transactionId = transaction.id;
+            const payerEmail = transaction.payer.email_address;
+            const amount = parseFloat(transaction.purchase_units[0].amount.value);
+            console.log("💳 Transaction verified:", transactionId);
+            // ✅ 1. Update booking status
+            const updatedBooking = await (0, bookingModel_1.updateBookingPayment)(bookingData.id, "paid", transactionId, payerEmail, amount // <-- keep as number
+            );
+            // ✅ 2. Record payment in DB
+            const paymentRecord = await (0, paymentModel_1.createPayment)({
+                booking_id: bookingData.id,
+                transaction_id: transactionId,
+                payer_email: payerEmail,
+                amount, // <-- keep as number
+                status: "completed",
+            });
+            console.log("✅ Payment recorded:", paymentRecord);
+            return res.status(200).json({
+                success: true,
+                message: "Payment verified successfully",
+                booking: updatedBooking,
+                payment: paymentRecord,
+            });
         }
-        else {
-            return res.status(400).json({ success: false, message: "Payment not completed" });
-        }
+        return res.status(400).json({ success: false, message: "Payment not completed" });
     }
-    catch (err) {
-        console.error("❌ Payment verification error:", err);
-        return res.status(500).json({ success: false, message: "Server error" });
+    catch (error) {
+        console.error("❌ PayPal verification error:", error);
+        return res.status(500).json({ success: false, message: "Internal Server Error" });
     }
 };
 exports.verifyPayment = verifyPayment;
