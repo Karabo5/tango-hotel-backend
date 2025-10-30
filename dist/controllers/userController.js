@@ -3,85 +3,75 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.editUserProfile = exports.removeUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
+exports.removeUserProfile = exports.editUserProfile = exports.getUserProfile = exports.loginUser = exports.registerUser = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
-const userModel_1 = require("../models/userModel");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const JWT_SECRET = process.env.JWT_SECRET;
+const userModel_1 = require("../models/userModel");
+const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret";
 const registerUser = async (req, res) => {
     const { firstname, lastname, email, password, contact } = req.body;
     if (!firstname || !lastname || !email || !password || !contact) {
-        res.status(400).json({ error: 'All fields are required' });
+        res.status(400).json({ error: "All fields are required" });
         return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-        res.status(400).json({ error: 'Invalid email format' });
+        res.status(400).json({ error: "Invalid email format" });
         return;
     }
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
     if (!passwordRegex.test(password)) {
         res.status(400).json({
-            error: 'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character',
+            error: "Password must include uppercase, lowercase, number, and special character",
         });
         return;
     }
     const contactRegex = /^\d{10,15}$/;
     if (!contactRegex.test(contact)) {
         res.status(400).json({
-            error: 'Contact number must contain only digits (10–15 characters)',
+            error: "Contact number must contain only digits (10–15 characters)",
         });
         return;
     }
     try {
         const existingUser = await (0, userModel_1.findUserByEmail)(email);
         if (existingUser) {
-            res.status(409).json({ error: 'Email already registered' });
+            res.status(409).json({ error: "Email already registered" });
             return;
         }
         const hashedPassword = await bcryptjs_1.default.hash(password, 10);
         const newUser = await (0, userModel_1.createUser)(firstname, lastname, email, hashedPassword, contact);
         res.status(201).json({
-            message: 'User registered successfully',
+            message: "User registered successfully",
             user: newUser,
         });
     }
     catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error(' Registration error:', errorMessage);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error("Registration error:", err);
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 exports.registerUser = registerUser;
 const loginUser = async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
-        res.status(400).json({ error: 'Email and password are required' });
-        return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-        res.status(400).json({ error: 'Invalid email format' });
+        res.status(400).json({ error: "Email and password are required" });
         return;
     }
     try {
         const user = await (0, userModel_1.findUserByEmail)(email);
         if (!user) {
-            res.status(404).json({ error: 'User not found' });
+            res.status(404).json({ error: "User not found" });
             return;
         }
         const isMatch = await bcryptjs_1.default.compare(password, user.password);
         if (!isMatch) {
-            res.status(401).json({ error: 'Invalid password' });
+            res.status(401).json({ error: "Invalid password" });
             return;
         }
-        const JWT_SECRET = process.env.JWT_SECRET;
-        if (!JWT_SECRET) {
-            throw new Error('JWT_SECRET environment variable is not set.');
-        }
-        const token = jsonwebtoken_1.default.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '1h' });
+        const token = jsonwebtoken_1.default.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: "1h" });
         res.status(200).json({
-            message: 'Login successful',
+            message: "Login successful",
             token,
             user: {
                 id: user.id,
@@ -93,9 +83,8 @@ const loginUser = async (req, res) => {
         });
     }
     catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        console.error(' Login error:', errorMessage);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error("Login error:", err);
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 exports.loginUser = loginUser;
@@ -104,41 +93,47 @@ const getUserProfile = async (req, res) => {
     try {
         const user = await (0, userModel_1.getUserById)(id);
         if (!user)
-            return res.status(404).json({ error: 'User not found' });
+            return res.status(404).json({ error: "User not found" });
         res.status(200).json({ user });
     }
     catch (err) {
-        console.error('Error fetching user profile:', err);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error("Error fetching user profile:", err);
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 exports.getUserProfile = getUserProfile;
+const editUserProfile = async (req, res) => {
+    const id = Number(req.params.userId);
+    const { firstname, lastname, email, password, contact } = req.body;
+    try {
+        const updatedUser = await (0, userModel_1.updateUserProfile)(id, {
+            firstname,
+            lastname,
+            email,
+            password,
+            contact,
+        });
+        if (!updatedUser)
+            return res.status(404).json({ error: "User not found" });
+        res.status(200).json({ message: "Profile updated", user: updatedUser });
+    }
+    catch (err) {
+        console.error("Error updating profile:", err);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+exports.editUserProfile = editUserProfile;
 const removeUserProfile = async (req, res) => {
     const id = Number(req.params.userId);
     try {
         const deleted = await (0, userModel_1.deleteUser)(id);
         if (!deleted)
-            return res.status(404).json({ error: 'User not found' });
-        res.status(200).json({ message: 'User deleted successfully' });
+            return res.status(404).json({ error: "User not found" });
+        res.status(200).json({ message: "User deleted successfully" });
     }
     catch (err) {
-        console.error('Error deleting user:', err);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error("Error deleting user:", err);
+        res.status(500).json({ error: "Internal server error" });
     }
 };
 exports.removeUserProfile = removeUserProfile;
-const editUserProfile = async (req, res) => {
-    const id = Number(req.params.userId);
-    const { firstname, lastname, email, password, contact } = req.body;
-    try {
-        const updatedUser = await (0, userModel_1.updateUserProfile)(id, { firstname, lastname, email, password, contact });
-        if (!updatedUser)
-            return res.status(404).json({ error: 'User not found' });
-        res.status(200).json({ message: 'Profile updated', user: updatedUser });
-    }
-    catch (err) {
-        console.error('Error updating profile:', err);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-};
-exports.editUserProfile = editUserProfile;
