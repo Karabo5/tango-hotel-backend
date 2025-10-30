@@ -8,7 +8,7 @@ import {
   getAllUsers,
   getUserStats,
 } from '../controllers/userController';
-import { verifyUserToken } from '../middleware/authMiddleware';
+import { verifyAdminToken, verifyUserToken } from '../middleware/authMiddleware';
 import { getUserById } from '../models/userModel';
 
 const router = Router();
@@ -43,6 +43,7 @@ router.put('/:userId', editUserProfile);
 router.delete('/:userId', removeUserProfile);
 
 router.get('/', getAllUsers);
-router.get('/stats', getUserStats);
+router.get("/stats", verifyAdminToken, getUserStats);
+
 
 export default router;

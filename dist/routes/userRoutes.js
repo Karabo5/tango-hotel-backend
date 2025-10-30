@@ -28,5 +28,5 @@ router.get('/:userId', userController_1.getUserProfile);
 router.put('/:userId', userController_1.editUserProfile);
 router.delete('/:userId', userController_1.removeUserProfile);
 router.get('/', userController_1.getAllUsers);
-router.get('/stats', userController_1.getUserStats);
+router.get("/stats", authMiddleware_1.verifyAdminToken, userController_1.getUserStats);
 exports.default = router;
