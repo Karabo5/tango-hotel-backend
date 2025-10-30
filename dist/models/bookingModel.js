@@ -6,11 +6,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAllBookings = exports.getBookingById = exports.updateBookingPayment = exports.createBooking = void 0;
 const db_1 = __importDefault(require("../config/db"));
 const createBooking = async (booking) => {
-    const { room_id, room_name, room_image, full_name, email, phone, check_in, check_out, nights, total_price, payment_status = "unpaid", transaction_id = null, payer_email = null, amount_paid = null, } = booking;
+    const { room_id, room_name, room_image, full_name, email, phone, check_in, check_out, total_price, payment_status = "unpaid", transaction_id = null, payer_email = null, amount_paid = null, } = booking;
     const result = await db_1.default.query(`INSERT INTO bookings 
-      (room_id, room_name, room_image, full_name, email, phone, check_in, check_out, nights, total_price, payment_status, transaction_id, payer_email, amount_paid)
+      (room_id, room_name, room_image, full_name, email, phone, check_in, check_out, total_price, payment_status, transaction_id, payer_email, amount_paid)
      VALUES 
-      ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+      ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      RETURNING *`, [
         room_id,
         room_name,
@@ -20,7 +20,6 @@ const createBooking = async (booking) => {
         phone,
         check_in,
         check_out,
-        nights,
         total_price,
         payment_status,
         transaction_id,
