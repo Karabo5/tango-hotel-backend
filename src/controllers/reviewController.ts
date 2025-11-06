@@ -1,15 +1,15 @@
 import { Request, Response } from "express";
-import { addReview, fetchAllReviews } from "../models/reviewModel";
+import { addReview, fetchAllReviews, fetchReviewsByRoom } from "../models/reviewModel";
 
 export const createReview = async (req: Request, res: Response) => {
-  const { name, rating, experience } = req.body;
+  const { name, rating, experience, room_id } = req.body;
 
-  if (!name || !rating || !experience) {
+  if (!name || !rating || !experience || !room_id) {
     return res.status(400).json({ error: "All fields are required" });
   }
 
   try {
-    const newReview = await addReview({ name, rating, experience });
+    const newReview = await addReview({ name, rating, experience, room_id });
     res.status(201).json({
       message: "Review added successfully",
       review: newReview,
@@ -27,5 +27,17 @@ export const getReviews = async (_req: Request, res: Response) => {
   } catch (error) {
     console.error("Error fetching reviews:", error);
     res.status(500).json({ error: "Failed to fetch reviews" });
+  }
+};
+
+export const getReviewsByRoom = async (req: Request, res: Response) => {
+  const { roomId } = req.params;
+
+  try {
+    const reviews = await fetchReviewsByRoom(Number(roomId));
+    res.status(200).json(reviews);
+  } catch (error) {
+    console.error("Error fetching room reviews:", error);
+    res.status(500).json({ error: "Failed to fetch reviews for this room" });
   }
 };

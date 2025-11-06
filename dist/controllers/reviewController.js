@@ -1,14 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReviews = exports.createReview = void 0;
+exports.getReviewsByRoom = exports.getReviews = exports.createReview = void 0;
 const reviewModel_1 = require("../models/reviewModel");
 const createReview = async (req, res) => {
-    const { name, rating, experience } = req.body;
-    if (!name || !rating || !experience) {
+    const { name, rating, experience, room_id } = req.body;
+    if (!name || !rating || !experience || !room_id) {
         return res.status(400).json({ error: "All fields are required" });
     }
     try {
-        const newReview = await (0, reviewModel_1.addReview)({ name, rating, experience });
+        const newReview = await (0, reviewModel_1.addReview)({ name, rating, experience, room_id });
         res.status(201).json({
             message: "Review added successfully",
             review: newReview,
@@ -31,3 +31,15 @@ const getReviews = async (_req, res) => {
     }
 };
 exports.getReviews = getReviews;
+const getReviewsByRoom = async (req, res) => {
+    const { roomId } = req.params;
+    try {
+        const reviews = await (0, reviewModel_1.fetchReviewsByRoom)(Number(roomId));
+        res.status(200).json(reviews);
+    }
+    catch (error) {
+        console.error("Error fetching room reviews:", error);
+        res.status(500).json({ error: "Failed to fetch reviews for this room" });
+    }
+};
+exports.getReviewsByRoom = getReviewsByRoom;

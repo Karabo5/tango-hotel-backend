@@ -3,5 +3,6 @@ export interface Review {
   name: string;
   rating: number;
   experience: string;
+  room_id: number;
   created_at?: Date;
 }

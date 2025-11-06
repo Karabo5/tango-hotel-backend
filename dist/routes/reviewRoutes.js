@@ -8,4 +8,5 @@ const reviewController_1 = require("../controllers/reviewController");
 const router = express_1.default.Router();
 router.post("/", reviewController_1.createReview);
 router.get("/", reviewController_1.getReviews);
+router.get("/room/:roomId", reviewController_1.getReviewsByRoom);
 exports.default = router;
