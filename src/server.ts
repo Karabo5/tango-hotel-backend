@@ -13,6 +13,7 @@ import roomRouter from './routes/roomRoutes';
 import paymentRoutes from "./routes/paymentRoutes";
 
 import bookingRoutes from './routes/bookingRoutes';
+import reviewRoutes from "./routes/reviewRoutes";
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
@@ -29,6 +30,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/rooms', roomRouter);
 app.use('/api/bookings', bookingRoutes);
 app.use("/api/bookings", paymentRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 
 app.listen(PORT, '0.0.0.0', () => {
