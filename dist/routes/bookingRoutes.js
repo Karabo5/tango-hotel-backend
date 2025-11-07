@@ -10,4 +10,5 @@ router.put("/:id", bookingController_1.updateBooking);
 router.delete("/:id", bookingController_1.deleteBooking);
 router.get("/stats", bookingController_1.getBookingStats);
 router.get("/monthly", bookingController_1.getMonthlyBookings);
+router.patch("/:id/cancel", bookingController_1.cancelBooking);
 exports.default = router;
