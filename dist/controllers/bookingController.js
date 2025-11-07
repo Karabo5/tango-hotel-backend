@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getMonthlyBookings = exports.getBookingStats = exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
+exports.cancelBooking = exports.getMonthlyBookings = exports.getBookingStats = exports.deleteBooking = exports.updateBooking = exports.fetchBookingsByEmail = exports.fetchBookings = exports.addBooking = void 0;
 const bookingModel_1 = require("../models/bookingModel");
 const db_1 = __importDefault(require("../config/db"));
 const addBooking = async (req, res) => {
@@ -182,3 +182,17 @@ const getMonthlyBookings = async (_req, res) => {
     }
 };
 exports.getMonthlyBookings = getMonthlyBookings;
+const cancelBooking = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const result = await db_1.default.query(`UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *`, [id]);
+        if (result.rowCount === 0)
+            return res.status(404).json({ error: 'Booking not found' });
+        res.status(200).json({ message: 'Booking cancelled', booking: result.rows[0] });
+    }
+    catch (error) {
+        console.error('Error cancelling booking:', error);
+        res.status(500).json({ error: 'Failed to cancel booking' });
+    }
+};
+exports.cancelBooking = cancelBooking;

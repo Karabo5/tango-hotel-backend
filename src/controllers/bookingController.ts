@@ -247,3 +247,24 @@ export const getMonthlyBookings = async (_req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to fetch monthly bookings" });
   }
 };
+
+
+export const cancelBooking = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const result = await db.query(
+      `UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *`,
+      [id]
+    );
+
+    if (result.rowCount === 0)
+      return res.status(404).json({ error: 'Booking not found' });
+
+    res.status(200).json({ message: 'Booking cancelled', booking: result.rows[0] });
+  } catch (error) {
+    console.error('Error cancelling booking:', error);
+    res.status(500).json({ error: 'Failed to cancel booking' });
+  }
+};
+
